@@ -4,7 +4,7 @@
 
 A small, zero-dependency library for looping horizontal scroll.
 
-Use it for carousels, card lists, and logo strips. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 2.2 kB minified and gzipped.
+Use it for carousels, card lists, and logo strips. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 2.1 kB minified and gzipped.
 
 [Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md) ・ [简体中文](README.zh.md)
 
@@ -114,7 +114,7 @@ In React, Preact, and Vue, change the component's `key` whenever the items chang
 
 Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when there are no more items on the side being scrolled to.
 
-- **Light:** 2.2 kB, about 1/9 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
+- **Light:** 2.1 kB, about 1/10 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
 - **Smooth:** no dropped frames at 60 fps and about 0.1 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.
 
 ## Compared with Swiper
