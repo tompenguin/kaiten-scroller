@@ -6,7 +6,7 @@
 
 一个小巧的零依赖库，用来让横向滚动循环起来。
 
-适合轮播图、卡片列表、Logo 滚动条这类场景。它是无头（Headless）的，结构和样式都由你自己写。手机上可以直接用手指滑动。原生 JavaScript、React、Preact、Vue、Astro 都能用。压缩 + gzip 后只有 2.1 kB。
+适合轮播图、卡片列表、Logo 滚动条、跑马灯这类场景。它是无头（Headless）的，结构和样式都由你自己写。手机上可以直接用手指滑动。原生 JavaScript、React、Preact、Vue、Astro 都能用。压缩 + gzip 后只有 2.1 kB。
 
 [演示](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md) ・ [日本語](README.ja.md)
 
@@ -68,6 +68,8 @@ const kaitenSushi = createKaitenScroller({
 document.querySelector("#prev").onclick = () => kaitenSushi.prev();
 document.querySelector("#next").onclick = () => kaitenSushi.next();
 ```
+
+配合 `autoplay`，列表会自己往前推进，Logo 条就能像跑马灯一样循环流动。
 
 ## 🍱 API
 

@@ -6,7 +6,7 @@
 
 横スクロールをループさせる、依存のない小さなライブラリ
 
-カルーセル、カードの一覧、ロゴの帯などに使えます。ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 2.1 kB（圧縮 + gzip）です。
+カルーセル、カードの一覧、ロゴの帯やマーキーなどに使えます。ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 2.1 kB（圧縮 + gzip）です。
 
 [デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md) ・ [简体中文](README.zh.md)
 
@@ -68,6 +68,8 @@ const kaitenSushi = createKaitenScroller({
 document.querySelector("#prev").onclick = () => kaitenSushi.prev();
 document.querySelector("#next").onclick = () => kaitenSushi.next();
 ```
+
+`autoplay` を使えば項目がひとりでに送られていくので、ロゴの帯をマーキーのようにループさせられます。
 
 ## 🍱 API
 

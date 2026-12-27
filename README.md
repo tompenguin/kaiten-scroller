@@ -6,7 +6,7 @@
 
 A small, zero-dependency library for looping horizontal scroll.
 
-Use it for carousels, card lists, and logo strips. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 2.1 kB minified and gzipped.
+Use it for carousels, card lists, logo strips, and marquees. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 2.1 kB minified and gzipped.
 
 [Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md) ・ [简体中文](README.zh.md)
 
@@ -68,6 +68,8 @@ const kaitenSushi = createKaitenScroller({
 document.querySelector("#prev").onclick = () => kaitenSushi.prev();
 document.querySelector("#next").onclick = () => kaitenSushi.next();
 ```
+
+With `autoplay`, the list keeps advancing on its own — handy for a marquee-style strip of logos.
 
 ## 🍱 API
 
