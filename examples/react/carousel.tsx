@@ -11,13 +11,13 @@ export function Carousel({ items }: { items: string[] }) {
 
   useEffect(() => {
     if (!scrollerRef.current || !listRef.current) return;
-    const kaiten = createKaitenScroller({
+    const kaitenSushi = createKaitenScroller({
       scroller: scrollerRef.current,
       list: listRef.current,
       onChange: setState,
     });
-    kaitenRef.current = kaiten;
-    return () => kaiten.destroy();
+    kaitenRef.current = kaitenSushi;
+    return () => kaitenSushi.destroy();
   }, []);
 
   return (

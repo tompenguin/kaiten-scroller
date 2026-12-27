@@ -26,7 +26,7 @@ const { items } = Astro.props;
     const output = root.querySelector("output");
     if (!scroller || !list || !output) continue;
 
-    const kaiten = createKaitenScroller({
+    const kaitenSushi = createKaitenScroller({
       scroller,
       list,
       onChange: ({ count, current }) => {
@@ -35,9 +35,9 @@ const { items } = Astro.props;
     });
     root
       .querySelector("[data-prev]")
-      ?.addEventListener("click", () => kaiten.prev());
+      ?.addEventListener("click", () => kaitenSushi.prev());
     root
       .querySelector("[data-next]")
-      ?.addEventListener("click", () => kaiten.next());
+      ?.addEventListener("click", () => kaitenSushi.next());
   }
 </script>

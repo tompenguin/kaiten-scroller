@@ -3,7 +3,7 @@ import { createKaitenScroller } from "kaiten-scroller";
 const find = <T extends HTMLElement>(selector: string) =>
   document.querySelector<T>(selector) as T;
 
-const kaiten = createKaitenScroller({
+const kaitenSushi = createKaitenScroller({
   scroller: find(".scroller"),
   list: find(".scroller ul"),
   onChange: ({ count, current }) => {
@@ -11,5 +11,5 @@ const kaiten = createKaitenScroller({
   },
 });
 
-find("#prev").addEventListener("click", () => kaiten.prev());
-find("#next").addEventListener("click", () => kaiten.next());
+find("#prev").addEventListener("click", () => kaitenSushi.prev());
+find("#next").addEventListener("click", () => kaitenSushi.next());

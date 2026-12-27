@@ -37,7 +37,7 @@
   const scroller = document.querySelector(".scroller");
   const dots = document.querySelectorAll(".dot");
 
-  const kaiten = createKaitenScroller({
+  const kaitenSushi = createKaitenScroller({
     scroller,
     list: scroller.querySelector("ul"),
     autoplay: 4000,
@@ -48,10 +48,10 @@
     },
   });
 
-  document.querySelector("#prev").onclick = () => kaiten.prev();
-  document.querySelector("#next").onclick = () => kaiten.next();
-  document.querySelector("#pause").onclick = () => kaiten.pause();
+  document.querySelector("#prev").onclick = () => kaitenSushi.prev();
+  document.querySelector("#next").onclick = () => kaitenSushi.next();
+  document.querySelector("#pause").onclick = () => kaitenSushi.pause();
   dots.forEach((dot, i) => {
-    dot.onclick = () => kaiten.goTo(i);
+    dot.onclick = () => kaitenSushi.goTo(i);
   });
 </script>

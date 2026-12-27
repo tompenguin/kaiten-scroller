@@ -33,7 +33,7 @@ function startHero() {
   ).join("");
   const dotList = document.querySelectorAll<HTMLElement>("#hero .dots button");
 
-  const kaiten = createKaitenScroller({
+  const kaitenSushi = createKaitenScroller({
     scroller: find("#hero .scroller"),
     list: find("#hero ul"),
     autoplay: 4000,
@@ -43,17 +43,17 @@ function startHero() {
     },
   });
 
-  find("#hero .prev").addEventListener("click", () => kaiten.prev());
-  find("#hero .next").addEventListener("click", () => kaiten.next());
+  find("#hero .prev").addEventListener("click", () => kaitenSushi.prev());
+  find("#hero .next").addEventListener("click", () => kaitenSushi.next());
   for (const [index, dot] of dotList.entries())
-    dot.addEventListener("click", () => kaiten.goTo(index));
+    dot.addEventListener("click", () => kaitenSushi.goTo(index));
 
   let isPlaying = true;
   const toggle = find("#hero .toggle");
   toggle.addEventListener("click", () => {
     isPlaying = !isPlaying;
-    if (isPlaying) kaiten.play();
-    else kaiten.pause();
+    if (isPlaying) kaitenSushi.play();
+    else kaitenSushi.pause();
     toggle.textContent = isPlaying ? "Pause" : "Play";
   });
 }
@@ -64,7 +64,7 @@ function startLane() {
       `<li style="--plate: ${sushi.plate}">${drawSushi(sushi)}<span>${sushi.name}</span></li>`,
   ).join("");
 
-  const kaiten = createKaitenScroller({
+  const kaitenSushi = createKaitenScroller({
     scroller: find("#lane .scroller"),
     list: find("#lane ul"),
     onChange: ({ count, current }) => {
@@ -73,8 +73,8 @@ function startLane() {
     },
   });
 
-  find("#lane .prev").addEventListener("click", () => kaiten.prev());
-  find("#lane .next").addEventListener("click", () => kaiten.next());
+  find("#lane .prev").addEventListener("click", () => kaitenSushi.prev());
+  find("#lane .next").addEventListener("click", () => kaitenSushi.next());
 }
 
 startHero();

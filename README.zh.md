@@ -55,7 +55,7 @@ import { createKaitenScroller } from "kaiten-scroller";
 
 const scroller = document.querySelector("#scroller");
 
-const kaiten = createKaitenScroller({
+const kaitenSushi = createKaitenScroller({
   scroller,
   list: scroller.querySelector("ul"),
   onChange: ({ count, current }) => {
@@ -63,8 +63,8 @@ const kaiten = createKaitenScroller({
   },
 });
 
-document.querySelector("#prev").onclick = () => kaiten.prev();
-document.querySelector("#next").onclick = () => kaiten.next();
+document.querySelector("#prev").onclick = () => kaitenSushi.prev();
+document.querySelector("#next").onclick = () => kaitenSushi.next();
 ```
 
 ## API

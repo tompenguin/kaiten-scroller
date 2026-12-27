@@ -9,11 +9,11 @@ defineProps<{ items: string[] }>();
 const scroller = ref<HTMLElement>();
 const list = ref<HTMLElement>();
 const state = ref({ count: 0, current: 0 });
-let kaiten: KaitenScroller | undefined;
+let kaitenSushi: KaitenScroller | undefined;
 
 onMounted(() => {
   if (!scroller.value || !list.value) return;
-  kaiten = createKaitenScroller({
+  kaitenSushi = createKaitenScroller({
     scroller: scroller.value,
     list: list.value,
     onChange: (next) => {
@@ -22,7 +22,7 @@ onMounted(() => {
   });
 });
 
-onBeforeUnmount(() => kaiten?.destroy());
+onBeforeUnmount(() => kaitenSushi?.destroy());
 </script>
 
 <template>
@@ -32,8 +32,8 @@ onBeforeUnmount(() => kaiten?.destroy());
         <li v-for="item in items" :key="item">{{ item }}</li>
       </ul>
     </div>
-    <button type="button" @click="kaiten?.prev()">Previous</button>
+    <button type="button" @click="kaitenSushi?.prev()">Previous</button>
     <output>{{ state.count > 0 ? `${state.current + 1} / ${state.count}` : "" }}</output>
-    <button type="button" @click="kaiten?.next()">Next</button>
+    <button type="button" @click="kaitenSushi?.next()">Next</button>
   </div>
 </template>
