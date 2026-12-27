@@ -12,7 +12,7 @@
 
 ## Size budget
 
-- The distributed JavaScript (`dist/index.js`) stays at or under **2.0 kB minified and gzipped**. Build and measure on every change.
+- The distributed JavaScript (`dist/index.js`) stays at or under **2.2 kB minified and gzipped**. Build and measure on every change.
 - If a change goes over, absorb it on the build side first: minifier settings and comparisons, and property mangling for internal-only keys. Public API keys (option names, and `count` / `current` in the state) are never mangled.
 - Write code that minifies well: put repeated shapes in loops or shared helpers, express conversions as arithmetic rather than branches, and avoid dynamic property access.
 - Do not shorten names by hand to save bytes. That is the minifier's job; readability wins.

@@ -4,7 +4,7 @@
 
 一个小巧的零依赖库，用来让横向滚动循环起来。
 
-适合轮播图、卡片列表、Logo 滚动条这类场景。它是无头（Headless）的，结构和样式都由你自己写。手机上可以直接用手指滑动。原生 JavaScript、React、Preact、Vue、Astro 都能用。压缩 + gzip 后只有 1.9 kB。
+适合轮播图、卡片列表、Logo 滚动条这类场景。它是无头（Headless）的，结构和样式都由你自己写。手机上可以直接用手指滑动。原生 JavaScript、React、Preact、Vue、Astro 都能用。压缩 + gzip 后只有 2.2 kB。
 
 [演示](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md) ・ [日本語](README.ja.md)
 
@@ -114,7 +114,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 
 滚动和动画都由浏览器原生处理，不跑 JavaScript 动画循环。只有等滚动停下来，或者要去的方向上已经没有项目了，才会挪动项目的位置。
 
-- **轻量：** 1.9 kB，只有 Swiper 14.5.0 核心（20.7 kB）的约 1/11。两边都只算 JavaScript，同样是压缩 + gzip 后的体积。
+- **轻量：** 2.2 kB，只有 Swiper 14.5.0 核心（20.7 kB）的约 1/9。两边都只算 JavaScript，同样是压缩 + gzip 后的体积。
 - **流畅：** 在 Mac 上的桌面版 Chrome 里测过，6 个和 50 个项目时都能稳住 60 fps 不掉帧，每次滚动事件的处理时间约为 0.1 ms。
 
 ## 与 Swiper 的区别
