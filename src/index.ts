@@ -141,6 +141,9 @@ export function createKaitenScroller({
 
   const observer = new ResizeObserver(() => dispatch({ type: "settle" }));
   observer.observe(scroller);
+  observer.observe(list);
+  // Items are observed too, so a late change to their size, such as an image or a font loading, lays the list out again
+  for (const item of originalList) observer.observe(item);
 
   return {
     next: () => move({ type: "send", offset: 1 }),
