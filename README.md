@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="96" alt="" />
+<img src="https://raw.githubusercontent.com/tompenguin/kaiten-scroller/main/assets/icon.svg" width="96" alt="" />
 
 # kaiten-scroller
 
@@ -8,7 +8,7 @@ A small, zero-dependency library for looping horizontal scroll.
 
 Use it for carousels, card lists, logo strips, and marquees. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 2.1 kB minified and gzipped.
 
-[Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [CodePen](https://codepen.io/tompenguin-the-reactor/pen/ogwvXXd) ・ [日本語](README.ja.md) ・ [简体中文](README.zh.md)
+[Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [CodePen](https://codepen.io/tompenguin-the-reactor/pen/ogwvXXd) ・ [日本語](https://github.com/tompenguin/kaiten-scroller/blob/main/docs/README.ja.md) ・ [简体中文](https://github.com/tompenguin/kaiten-scroller/blob/main/docs/README.zh.md)
 
 ## 🥢 Install
 

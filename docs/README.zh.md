@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="96" alt="" />
+<img src="https://raw.githubusercontent.com/tompenguin/kaiten-scroller/main/assets/icon.svg" width="96" alt="" />
 
 # kaiten-scroller
 
@@ -8,7 +8,7 @@
 
 适合轮播图、卡片列表、Logo 滚动条、跑马灯这类场景。它是无头（Headless）的，结构和样式都由你自己写。手机上可以直接用手指滑动。原生 JavaScript、React、Preact、Vue、Astro 都能用。压缩 + gzip 后只有 2.1 kB。
 
-[演示](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [CodePen](https://codepen.io/tompenguin-the-reactor/pen/ogwvXXd) ・ [English](README.md) ・ [日本語](README.ja.md)
+[演示](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [CodePen](https://codepen.io/tompenguin-the-reactor/pen/ogwvXXd) ・ [English](https://github.com/tompenguin/kaiten-scroller/blob/main/README.md) ・ [日本語](https://github.com/tompenguin/kaiten-scroller/blob/main/docs/README.ja.md)
 
 ## 🥢 安装
 
@@ -131,11 +131,11 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 | | 示例 |
 |---|---|
-| JavaScript | [examples/vanilla](examples/vanilla/main.ts) |
-| React | [examples/react](examples/react/carousel.tsx) |
-| Preact | [examples/preact](examples/preact/carousel.tsx) |
-| Vue | [examples/vue](examples/vue/carousel.vue) |
-| Astro | [examples/astro](examples/astro/src/components/carousel.astro) |
+| JavaScript | [examples/vanilla](https://github.com/tompenguin/kaiten-scroller/blob/main/examples/vanilla/main.ts) |
+| React | [examples/react](https://github.com/tompenguin/kaiten-scroller/blob/main/examples/react/carousel.tsx) |
+| Preact | [examples/preact](https://github.com/tompenguin/kaiten-scroller/blob/main/examples/preact/carousel.tsx) |
+| Vue | [examples/vue](https://github.com/tompenguin/kaiten-scroller/blob/main/examples/vue/carousel.vue) |
+| Astro | [examples/astro](https://github.com/tompenguin/kaiten-scroller/blob/main/examples/astro/src/components/carousel.astro) |
 
 在 React、Preact 和 Vue 里更换项目时，记得连组件的 `key` 一起换，让组件整个重建。
 
