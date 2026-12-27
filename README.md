@@ -181,6 +181,7 @@ Tested with current versions of Chrome, Firefox, and WebKit. The minimum version
 - Do not add, remove, or reorder items while it is running. Call `destroy()` first, then create it again.
 - Items are cloned when there are not enough of them. Event listeners inside items do not work on clones, so attach them to `list` instead, or attach them again in `onClone`.
 - Do not use `id` inside items. Clones would duplicate it.
+- If you keep scrolling in one direction without stopping, you will eventually reach the end of the laid-out items and stop once. Items are rearranged after scrolling settles, so the loop resumes from there.
 
 ## 🛠️ Development
 
