@@ -10,7 +10,7 @@ import { convertScrollLeft } from "./scroll-left.ts";
 export interface KaitenScrollerState {
   /** Number of items, or 0 when everything fits and there is nothing to scroll */
   count: number;
-  /** Original index of the leftmost visible item */
+  /** Original index of the leftmost visible item, or the rightmost one in RTL */
   current: number;
 }
 

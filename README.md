@@ -93,7 +93,7 @@ Autoplay waits while the list is hovered, touched, or focused, while the page is
 | Value | Type | Description |
 |---|---|---|
 | `count` | `number` | Number of items, or `0` when everything fits and there is nothing to scroll |
-| `current` | `number` | Index of the leftmost visible item, starting from `0` |
+| `current` | `number` | Index of the leftmost visible item (rightmost in RTL), starting from `0` |
 
 ### 🍴 Methods
 
@@ -153,6 +153,10 @@ Choose Swiper when you need any of the following:
 - Items with different widths
 - Vertical scrolling
 - Rich effects, or add-on modules such as pagination and navigation
+
+## ↔️ Right-to-left (RTL)
+
+RTL works with no extra options. When the scroller's `direction` is `rtl`, for example with `dir="rtl"` on the page or the scroller, items run from right to left and `next()` moves to the item on the left.
 
 ## ♿ Accessibility
 

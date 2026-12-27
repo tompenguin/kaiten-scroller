@@ -93,7 +93,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 | 值 | 类型 | 说明 |
 |---|---|---|
 | `count` | `number` | 项目总数；全部项目都放得下、不需要滚动时为 `0` |
-| `current` | `number` | 当前最靠左的可见项目的下标，从 `0` 开始 |
+| `current` | `number` | 当前最靠左（RTL 下为最靠右）的可见项目的下标，从 `0` 开始 |
 
 ### 🍴 方法
 
@@ -153,6 +153,10 @@ kaiten-scroller 只做一件事：让等宽的项目横向滚动并循环起来�
 - 项目宽度不一
 - 要纵向滚动
 - 想要花哨的切换效果，或者需要分页器、导航这类附加模块
+
+## ↔️ 从右到左（RTL）
+
+支持 RTL，无需额外设置。只要 `scroller` 的 `direction` 是 `rtl`（例如在页面或 `scroller` 上加 `dir="rtl"`），项目就会从右往左排列，`next()` 会移到左边的项目。
 
 ## ♿ 无障碍
 
