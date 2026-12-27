@@ -3,16 +3,21 @@ import { expect, test as it, type Page } from "@playwright/test";
 const MODULE = "/src/index.ts";
 
 /** Lays out 100px items with 10px gaps and makes them loop */
-async function openLoop(page: Page, count: number, width: number) {
+async function openLoop(
+  page: Page,
+  count: number,
+  width: number,
+  rtl = false,
+) {
   await page.goto("/test/");
   await page.evaluate(
-    async ({ count, width, path }) => {
+    async ({ count, width, rtl, path }) => {
       const itemList = Array.from(
         { length: count },
         (_, i) =>
           `<li style="flex:0 0 100px;height:40px;scroll-snap-align:start"><a href="#${i}">${i}</a></li>`,
       ).join("");
-      document.body.innerHTML = `<div id="scroller" style="width:${width}px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth"><ul style="display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none">${itemList}</ul></div><button id="prev">prev</button><button id="next">next</button><button id="destroy">destroy</button><output></output>`;
+      document.body.innerHTML = `<div id="scroller" ${rtl ? 'dir="rtl"' : ""} style="width:${width}px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth"><ul style="display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none">${itemList}</ul></div><button id="prev">prev</button><button id="next">next</button><button id="destroy">destroy</button><output></output>`;
       const find = (selector: string) =>
         document.querySelector(selector) as HTMLElement;
       const { createKaitenScroller } = await import(path);
@@ -27,7 +32,7 @@ async function openLoop(page: Page, count: number, width: number) {
       find("#next").onclick = () => loop.next();
       find("#destroy").onclick = () => loop.destroy();
     },
-    { count, width, path: MODULE },
+    { count, width, rtl, path: MODULE },
   );
   await expect(page.locator("output")).not.toBeEmpty();
 }
@@ -72,6 +77,25 @@ it("shows the last item when sent back from the first", async ({ page }) => {
   await openLoop(page, 6, 430);
   await page.click("#prev");
   await expect.poll(() => listVisible(page)).toEqual([5, 0, 1, 2]);
+  await expect(page.locator("output")).toHaveText("5/6");
+});
+
+it("loops in RTL, counting items from the start edge on the right", async ({
+  page,
+}) => {
+  await openLoop(page, 6, 430, true);
+  await expect(page.locator("output")).toHaveText("0/6");
+  // In DOM order the visible items are the same as in LTR;
+  // on screen they run from the right edge, so the last one sits at the left
+  await expect.poll(() => listVisible(page)).toEqual([0, 1, 2, 3]);
+  for (let i = 1; i <= 6; i++) {
+    await page.click("#next");
+    await expect(page.locator("output")).toHaveText(`${i % 6}/6`);
+    await expect
+      .poll(() => listVisible(page))
+      .toEqual([0, 1, 2, 3].map((n) => (n + i) % 6));
+  }
+  await page.click("#prev");
   await expect(page.locator("output")).toHaveText("5/6");
 });
 
