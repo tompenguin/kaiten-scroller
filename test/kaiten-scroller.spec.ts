@@ -7,6 +7,10 @@ interface LoopHooks {
   rtl?: boolean;
   onClone?: boolean;
   onSettle?: boolean;
+  /** Use the sushi aliases instead of the plain names */
+  aliases?: boolean;
+  /** Autoplay interval in ms, passed as `autoplay`, or as `omakase` with `aliases` */
+  autoplay?: number;
 }
 
 /** Lays out 100px items with 10px gaps and makes them loop */
@@ -31,36 +35,51 @@ async function openLoop(
       const recorded = window as unknown as {
         cloneCalls: string[];
         settleCalls: string[];
+        loop: {
+          order: (index: number) => void;
+          spin: () => void;
+          stop: () => void;
+        };
       };
       recorded.cloneCalls = [];
       recorded.settleCalls = [];
+      const showState = (state: { count: number; current: number }) => {
+        find("output").textContent = `${state.current}/${state.count}`;
+      };
+      const recordClone = (clone: HTMLElement, original: HTMLElement) => {
+        recorded.cloneCalls.push(original.textContent ?? "");
+        clone.dataset.cloneOf = original.textContent ?? "";
+        clone.querySelector("a")?.addEventListener("click", () => {
+          find("#clicked").textContent = `clicked:${original.textContent}`;
+        });
+      };
+      const recordSettle = (state: { count: number; current: number }) => {
+        recorded.settleCalls.push(`${state.current}/${state.count}`);
+      };
       const loop = createKaitenScroller({
         scroller: find("#scroller"),
         list: find("#scroller ul"),
-        onChange: (state: { count: number; current: number }) => {
-          find("output").textContent = `${state.current}/${state.count}`;
-        },
-        ...(hooks.onClone && {
-          onClone: (clone: HTMLElement, original: HTMLElement) => {
-            recorded.cloneCalls.push(original.textContent ?? "");
-            clone.dataset.cloneOf = original.textContent ?? "";
-            clone
-              .querySelector("a")
-              ?.addEventListener("click", () => {
-                find("#clicked").textContent =
-                  `clicked:${original.textContent}`;
-              });
-          },
-        }),
-        ...(hooks.onSettle && {
-          onSettle: (state: { count: number; current: number }) => {
-            recorded.settleCalls.push(`${state.current}/${state.count}`);
-          },
-        }),
+        ...(hooks.aliases
+          ? { onPlate: showState }
+          : { onChange: showState }),
+        ...(hooks.onClone &&
+          (hooks.aliases
+            ? { onRestock: recordClone }
+            : { onClone: recordClone })),
+        ...(hooks.onSettle &&
+          (hooks.aliases
+            ? { onRest: recordSettle }
+            : { onSettle: recordSettle })),
+        ...(hooks.autoplay &&
+          (hooks.aliases
+            ? { omakase: hooks.autoplay }
+            : { autoplay: hooks.autoplay })),
       });
-      find("#prev").onclick = () => loop.prev();
-      find("#next").onclick = () => loop.next();
-      find("#destroy").onclick = () => loop.destroy();
+      recorded.loop = loop;
+      find("#prev").onclick = () => (hooks.aliases ? loop.prevPlate() : loop.prev());
+      find("#next").onclick = () => (hooks.aliases ? loop.nextPlate() : loop.next());
+      find("#destroy").onclick = () =>
+        hooks.aliases ? loop.gochisosama() : loop.destroy();
     },
     { count, width, hooks, path: MODULE },
   );
@@ -321,4 +340,68 @@ it("calls onSettle after scrolling settles, with the settled state", async ({
       ),
     )
     .toBe("1/6");
+});
+
+it("works through the sushi aliases", async ({ page }) => {
+  await openLoop(page, 6, 430, { aliases: true, onSettle: true });
+  await expect(page.locator("output")).toHaveText("0/6");
+  // #next and #prev call nextPlate() and prevPlate()
+  await page.click("#next");
+  await expect(page.locator("output")).toHaveText("1/6");
+  await page.evaluate(() =>
+    (
+      window as unknown as { loop: { order: (index: number) => void } }
+    ).loop.order(3),
+  );
+  await expect(page.locator("output")).toHaveText("3/6");
+  await page.click("#prev");
+  await expect(page.locator("output")).toHaveText("2/6");
+  // onRest hears about the settled state, like onSettle
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { settleCalls: string[] }).settleCalls.at(-1),
+      ),
+    )
+    .toBe("2/6");
+
+  // onRestock is called for each clone, like onClone
+  await openLoop(page, 2, 150, { aliases: true, onClone: true });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { cloneCalls: string[] }).cloneCalls.length,
+      ),
+    )
+    .toBe(16);
+  // gochisosama() restores the original order, like destroy()
+  await page.click("#destroy");
+  await expect(page.locator("#scroller li")).toHaveText(["0", "1"]);
+  await expect(page.locator("li[inert]")).toHaveCount(0);
+});
+
+it("runs autoplay as omakase, and stop() and spin() control it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openLoop(page, 6, 430, { aliases: true, autoplay: 300 });
+  await expect(page.locator("output")).toHaveText("0/6");
+  // The belt starts moving on its own
+  await expect(page.locator("output")).not.toHaveText("0/6", {
+    timeout: 5000,
+  });
+  await page.evaluate(() =>
+    (window as unknown as { loop: { stop: () => void } }).loop.stop(),
+  );
+  // Let the scroll in flight settle, then the position stays where it stopped
+  await page.waitForTimeout(600);
+  const stopped = await page.locator("output").textContent();
+  await page.waitForTimeout(1200);
+  await expect(page.locator("output")).toHaveText(stopped ?? "");
+  await page.evaluate(() =>
+    (window as unknown as { loop: { spin: () => void } }).loop.spin(),
+  );
+  await expect(page.locator("output")).not.toHaveText(stopped ?? "", {
+    timeout: 5000,
+  });
 });

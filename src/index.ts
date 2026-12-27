@@ -17,16 +17,28 @@ export interface KaitenScrollerState {
 export interface KaitenScroller {
   /** Scrolls to the next item */
   next: () => void;
+  /** Alias of `next()` */
+  nextPlate: () => void;
   /** Scrolls to the previous item */
   prev: () => void;
+  /** Alias of `prev()` */
+  prevPlate: () => void;
   /** Scrolls to the item at `index` in the original order, the shorter way around */
   goTo: (index: number) => void;
+  /** Alias of `goTo()` */
+  order: (index: number) => void;
   /** Resumes autoplay */
   play: () => void;
+  /** Alias of `play()` */
+  spin: () => void;
   /** Pauses autoplay until `play` is called */
   pause: () => void;
+  /** Alias of `pause()` */
+  stop: () => void;
   /** Stops looping and restores the original order, keeping the showing item in place */
   destroy: () => void;
+  /** Alias of `destroy()` */
+  gochisosama: () => void;
 }
 
 /** Time without scrolling after which it counts as stopped (ms) */
@@ -51,24 +63,36 @@ const EVENT_MAP: Record<string, LoopEvent> = {
 export function createKaitenScroller({
   scroller,
   list,
-  onChange,
-  onClone,
-  onSettle,
-  autoplay,
+  onPlate,
+  onChange = onPlate,
+  onRestock,
+  onClone = onRestock,
+  onRest,
+  onSettle = onRest,
+  omakase,
+  autoplay = omakase,
 }: {
   scroller: HTMLElement;
   list: HTMLElement;
   /** Called once at the start, then whenever the item count or the leftmost item changes */
   onChange?: (state: KaitenScrollerState) => void;
+  /** Alias of `onChange`. `onChange` wins when both are given */
+  onPlate?: (state: KaitenScrollerState) => void;
   /** Called with each clone and the item it was copied from, right after the clone is added to the list */
   onClone?: (clone: HTMLElement, original: HTMLElement) => void;
+  /** Alias of `onClone`. `onClone` wins when both are given */
+  onRestock?: (clone: HTMLElement, original: HTMLElement) => void;
   /** Called when scrolling has settled and the items have been rearranged, with the current state */
   onSettle?: (state: KaitenScrollerState) => void;
+  /** Alias of `onSettle`. `onSettle` wins when both are given */
+  onRest?: (state: KaitenScrollerState) => void;
   /**
    * Time each item stays before moving to the next one (ms). Does not move by itself when omitted.
    * Waits while hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred
    */
   autoplay?: number;
+  /** Alias of `autoplay`. `autoplay` wins when both are given */
+  omakase?: number;
 }): KaitenScroller {
   const originalList = [...list.children] as HTMLElement[];
   const originalInertList = originalList.map((item) => item.inert);
@@ -151,31 +175,44 @@ export function createKaitenScroller({
   // Items are observed too, so a late change to their size, such as an image or a font loading, lays the list out again
   for (const item of originalList) observer.observe(item);
 
+  const next = () => move({ type: "send", offset: 1 });
+  const prev = () => move({ type: "send", offset: -1 });
+  const goTo = (index: number) => move({ type: "go", index });
+  const play = () => {
+    isPaused = false;
+    advanceLater();
+  };
+  const pause = () => {
+    isPaused = true;
+  };
+  const destroy = () => {
+    controller.abort();
+    observer.disconnect();
+    const current = state.plan ? findCurrent(dom, step) : 0;
+    list.replaceChildren(...originalList);
+    for (const [index, item] of originalList.entries())
+      item.inert = originalInertList[index] ?? false;
+    // The restored list is shorter, so scroll back to where the showing item sits in it
+    if (state.plan)
+      scroller.scrollTo({
+        left: convertScroll(dom, current * step),
+        behavior: "instant",
+      });
+  };
+
   return {
-    next: () => move({ type: "send", offset: 1 }),
-    prev: () => move({ type: "send", offset: -1 }),
-    goTo: (index) => move({ type: "go", index }),
-    play: () => {
-      isPaused = false;
-      advanceLater();
-    },
-    pause: () => {
-      isPaused = true;
-    },
-    destroy: () => {
-      controller.abort();
-      observer.disconnect();
-      const current = state.plan ? findCurrent(dom, step) : 0;
-      list.replaceChildren(...originalList);
-      for (const [index, item] of originalList.entries())
-        item.inert = originalInertList[index] ?? false;
-      // The restored list is shorter, so scroll back to where the showing item sits in it
-      if (state.plan)
-        scroller.scrollTo({
-          left: convertScroll(dom, current * step),
-          behavior: "instant",
-        });
-    },
+    next,
+    nextPlate: next,
+    prev,
+    prevPlate: prev,
+    goTo,
+    order: goTo,
+    play,
+    spin: play,
+    pause,
+    stop: pause,
+    destroy,
+    gochisosama: destroy,
   };
 }
 
