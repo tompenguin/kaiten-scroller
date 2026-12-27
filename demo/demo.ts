@@ -1,6 +1,6 @@
 import { createKaitenScroller } from "../src/index.ts";
-import carouselCode from "./code-carousel.txt?raw";
-import listCode from "./code-list.txt?raw";
+import carouselCode from "./code-carousel.txt?highlight";
+import listCode from "./code-list.txt?highlight";
 
 const SUSHI_LIST = [
   { name: "Tuna", neta: "#e5484d", line: "#ffb3ad", plate: "#c8353a", back: "#f7d9d3" },
@@ -79,5 +79,5 @@ function startLane() {
 
 startHero();
 startLane();
-find("#code-carousel").textContent = carouselCode;
-find("#code-list").textContent = listCode;
+find("#code-carousel").innerHTML = carouselCode;
+find("#code-list").innerHTML = listCode;

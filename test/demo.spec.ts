@@ -62,6 +62,9 @@ for (const name of ["carousel", "list"]) {
   it(`runs the ${name} code shown on the page`, async ({ page }) => {
     const code = await readFile(`demo/code-${name}.txt`, "utf8");
     await expect(page.locator(`#code-${name}`)).toHaveText(code);
+    await expect(
+      page.locator(`#code-${name} span[style*=color]`).first(),
+    ).toBeVisible();
 
     await page.route("**/shown-code", (route) =>
       route.fulfill({
