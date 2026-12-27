@@ -4,7 +4,7 @@
 
 横スクロールをループさせる、依存のない小さなライブラリ
 
-カルーセル、カードの一覧、ロゴの帯などに使えます。ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 2.1 kB（圧縮 + gzip）です。
+カルーセル、カードの一覧、ロゴの帯などに使えます。ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 2.2 kB（圧縮 + gzip）です。
 
 [デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md) ・ [简体中文](README.zh.md)
 
@@ -98,6 +98,23 @@ document.querySelector("#next").onclick = () => kaiten.next();
 | `pause()` / `play()` | 自動で送るのを止める／再開する |
 | `destroy()` | ループをやめ、もとの並びに戻す |
 
+### 回転寿司エイリアス
+
+「回転」にちなんで、API のほとんどに回転寿司の別名が付いています。動作は本家とまったく同じです。
+
+| 別名 | 本家 |
+|---|---|
+| `omakase` | `autoplay` |
+| `onPlate` | `onChange` |
+| `onRestock` | `onClone` |
+| `onRest` | `onSettle` |
+| `order(index)` | `goTo(index)` |
+| `nextPlate()` / `prevPlate()` | `next()` / `prev()` |
+| `spin()` / `stop()` | `play()` / `pause()` |
+| `gochisosama()` | `destroy()` |
+
+引数と別名の両方が指定されたときは、本家のほうが優先されます。
+
 ## フレームワーク
 
 | | サンプル |
@@ -114,7 +131,7 @@ React・Preact・Vue で項目を変えるときは、`key` も変えてコン�
 
 スクロールとその動きはブラウザに任せ、JavaScript ではアニメーションさせません。項目を移すのは、スクロールが止まった後か、送る先の項目が足りなくなったときだけです。
 
-- **軽い**：2.1 kB で、Swiper 14.5.0 の本体（20.7 kB）の約 10 分の 1 です。どちらも JavaScript だけを圧縮 + gzip した大きさです。
+- **軽い**：2.2 kB で、Swiper 14.5.0 の本体（20.7 kB）の約 10 分の 1 です。どちらも JavaScript だけを圧縮 + gzip した大きさです。
 - **なめらか**：60 fps でコマ落ちがなく、スクロールイベント 1 回あたりの処理は約 0.1 ms です。Mac のデスクトップ版 Chrome で、6 項目と 50 項目のときに測りました。
 
 ## Swiper との違い
