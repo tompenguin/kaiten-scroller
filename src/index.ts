@@ -44,13 +44,6 @@ export interface KaitenScroller {
 /** Time without scrolling after which it counts as stopped (ms) */
 const SETTLE_DELAY = 120;
 
-/** Browser events and the loop events they trigger */
-const EVENT_MAP: Record<string, LoopEvent> = {
-  touchstart: { type: "touch" },
-  touchend: { type: "release" },
-  touchcancel: { type: "release" },
-};
-
 /**
  * Makes a horizontally scrolling list loop, so that the first item follows the last one.
  * Items that leave the screen are moved to the opposite end, and clones are added when there are not enough items.
@@ -156,8 +149,17 @@ export function createKaitenScroller({
     scroller.addEventListener(type, advanceLater, options);
   advanceLater();
 
-  for (const [type, event] of Object.entries(EVENT_MAP))
-    scroller.addEventListener(type, () => dispatch(event), options);
+  scroller.addEventListener(
+    "touchstart",
+    () => dispatch({ type: "touch" }),
+    options,
+  );
+  for (const type of ["touchend", "touchcancel"])
+    scroller.addEventListener(
+      type,
+      () => dispatch({ type: "release" }),
+      options,
+    );
   scroller.addEventListener("scroll", report, options);
   scroller.addEventListener(
     "wheel",
@@ -278,8 +280,8 @@ function readView(dom: LoopDom): LoopView {
     step,
     width:
       scroller.clientWidth -
-      Number.parseFloat(style.paddingLeft) -
-      Number.parseFloat(style.paddingRight),
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight),
     isFocused: !!scroller.querySelector(":focus-visible"),
   };
 }
@@ -318,10 +320,11 @@ function fillList(
 ): void {
   list.replaceChildren(...originalList);
   for (let i = originalList.length; i < total; i++) {
-    const original = originalList[i % originalList.length];
+    const index = i % originalList.length;
+    const original = originalList[index];
     if (!original) continue;
     const copy = original.cloneNode(true) as HTMLElement;
-    indexMap.set(copy, i % originalList.length);
+    indexMap.set(copy, index);
     list.append(copy);
     onClone?.(copy, original);
   }
