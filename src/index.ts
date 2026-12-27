@@ -5,6 +5,10 @@ import {
   type LoopView,
   reduceLoop,
 } from "./loop-state.ts";
+import {
+  convertScrollLeft,
+  type RtlScrollModel,
+} from "./scroll-left.ts";
 
 export interface KaitenScrollerState {
   /** Number of items, or 0 when everything fits and there is nothing to scroll */
@@ -70,6 +74,7 @@ export function createKaitenScroller({
     list,
     originalList,
     indexMap: new Map(originalList.map((item, index) => [item, index])),
+    isRtl: getComputedStyle(scroller).direction === "rtl",
   };
   let state = INITIAL_LOOP_STATE;
   let step = 0;
@@ -176,11 +181,51 @@ interface LoopDom {
   originalList: readonly HTMLElement[];
   /** Items, including clones, and their original index */
   indexMap: Map<Element, number>;
+  /** Whether the scroller flows right to left */
+  isRtl: boolean;
+}
+
+let rtlScrollModel: RtlScrollModel | undefined;
+
+/**
+ * Detects how `scrollLeft` behaves in a right-to-left scroller, with a probe element.
+ * Every scroller in the page follows the same model, so the result is kept.
+ * The probe is removed in the same turn, before the browser can paint it
+ */
+function detectRtlScrollModel(): RtlScrollModel {
+  if (rtlScrollModel) return rtlScrollModel;
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "direction: rtl; overflow: scroll; width: 100px; height: 100px";
+  probe.innerHTML = "<div style='width: 200px'></div>";
+  document.documentElement.append(probe);
+  // The reverse model starts at the maximum, the negative model at 0
+  rtlScrollModel = probe.scrollLeft > 0 ? "reverse" : "negative";
+  probe.remove();
+  return rtlScrollModel;
+}
+
+/**
+ * Converts between a raw `scrollLeft` of this scroller and the distance from the start edge, in either direction.
+ * In LTR the two are the same. The scrollable distance is read only in the reverse model, the only one that needs it
+ */
+function convertScroll(dom: LoopDom, value: number): number {
+  if (!dom.isRtl) return value;
+  const model = detectRtlScrollModel();
+  return convertScrollLeft(
+    value,
+    true,
+    model,
+    model === "reverse"
+      ? dom.scroller.scrollWidth - dom.scroller.clientWidth
+      : 0,
+  );
 }
 
 /** Returns the original index of the leftmost visible item */
-function findCurrent({ scroller, list, indexMap }: LoopDom, step: number) {
-  const position = step > 0 ? scroller.scrollLeft / step : 0;
+function findCurrent(dom: LoopDom, step: number) {
+  const { scroller, list, indexMap } = dom;
+  const position = step > 0 ? convertScroll(dom, scroller.scrollLeft) / step : 0;
   const item = list.children[Math.round(position)];
   return (item && indexMap.get(item)) ?? 0;
 }
@@ -188,10 +233,13 @@ function findCurrent({ scroller, list, indexMap }: LoopDom, step: number) {
 /** Reads what is on screen now */
 function readView(dom: LoopDom): LoopView {
   const { scroller, list, originalList } = dom;
+  const style = getComputedStyle(scroller);
+  dom.isRtl = style.direction === "rtl";
   const [first, second] = list.children as HTMLCollectionOf<HTMLElement>;
-  const step = first && second ? second.offsetLeft - first.offsetLeft : 0;
-  const position = step > 0 ? scroller.scrollLeft / step : 0;
-  const { paddingLeft, paddingRight } = getComputedStyle(scroller);
+  // Items flow towards the start edge, so in RTL each item sits at a smaller offset than the one before
+  const step =
+    first && second ? Math.abs(second.offsetLeft - first.offsetLeft) : 0;
+  const position = step > 0 ? convertScroll(dom, scroller.scrollLeft) / step : 0;
   return {
     position,
     current: findCurrent(dom, step),
@@ -200,8 +248,8 @@ function readView(dom: LoopDom): LoopView {
     step,
     width:
       scroller.clientWidth -
-      Number.parseFloat(paddingLeft) -
-      Number.parseFloat(paddingRight),
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight),
     isFocused: !!scroller.querySelector(":focus-visible"),
   };
 }
@@ -217,8 +265,12 @@ function runCommand(
   if (shift > 0) list.append(...[...list.children].slice(0, shift));
   if (shift < 0) list.prepend(...[...list.children].slice(shift));
   if (jump !== undefined)
-    scroller.scrollTo({ left: jump * step, behavior: "instant" });
-  if (scroll !== undefined) scroller.scrollTo({ left: scroll * step });
+    scroller.scrollTo({
+      left: convertScroll(dom, jump * step),
+      behavior: "instant",
+    });
+  if (scroll !== undefined)
+    scroller.scrollTo({ left: convertScroll(dom, scroll * step) });
   if (shown)
     [...list.children].forEach((item, index) => {
       (item as HTMLElement).inert = index < shown.from || index >= shown.to;
