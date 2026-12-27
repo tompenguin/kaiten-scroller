@@ -6,7 +6,7 @@ A small, zero-dependency library for looping horizontal scroll.
 
 Use it for carousels, card lists, and logo strips. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 1.9 kB minified and gzipped.
 
-[Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md)
+[Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md) ・ [简体中文](README.zh.md)
 
 ## Install
 
@@ -114,6 +114,22 @@ Scrolling and its animation are left to the browser, with no JavaScript animatio
 
 - **Light:** 1.9 kB, about 1/11 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
 - **Smooth:** no dropped frames at 60 fps and about 0.1 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.
+
+## Compared with Swiper
+
+kaiten-scroller covers one case: items of the same width, scrolling sideways, in a loop. Scrolling itself is left to the browser, with scroll snap, so there is no JavaScript animation loop.
+
+Choose Swiper when you need any of the following:
+
+- Items with different widths
+- Vertical scrolling
+- Rich effects, or add-on modules such as pagination and navigation
+
+## Accessibility
+
+- Items outside the visible range are made `inert`, which keeps them out of keyboard navigation and screen readers.
+- Items are never rearranged while one of them has focus, so focus is not lost while navigating.
+- Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Programmatic scrolling is instant, not animated, when reduced motion is preferred.
 
 ## Browser support
 
