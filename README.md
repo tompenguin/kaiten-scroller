@@ -69,33 +69,41 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange, onClone, onSettle, autoplay })`
+### Options
 
-| Option | Description |
-|---|---|
-| `scroller` | The element that scrolls horizontally |
-| `list` | The element whose direct children are the items |
-| `onChange` | Called once at the start, then whenever the values below change (optional) |
-| `onClone` | Called with each clone and the item it was copied from, right after the clone is added to the list (optional) |
-| `onSettle` | Called when scrolling has settled and the items have been rearranged, with the same values as `onChange` (optional) |
-| `autoplay` | Time each item stays before moving to the next one, in milliseconds (optional) |
+`createKaitenScroller` is called with an object with these options:
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `scroller` | `HTMLElement` | Yes | The element that scrolls horizontally |
+| `list` | `HTMLElement` | Yes | The element whose direct children are the items |
+| `onChange` | `(state: KaitenScrollerState) => void` | No | Called once at the start, then whenever the values below change |
+| `onClone` | `(clone: HTMLElement, original: HTMLElement) => void` | No | Called with each clone and the item it was copied from, right after the clone is added to the list |
+| `onSettle` | `(state: KaitenScrollerState) => void` | No | Called when scrolling has settled and the items have been rearranged, with the same values as `onChange` |
+| `autoplay` | `number` | No | Time each item stays before moving to the next one, in milliseconds |
 
 Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Provide a button that calls `pause()` so that people can stop it.
 
-`onChange` receives:
+### State
 
-| Value | Description |
+`onChange` and `onSettle` receive a `KaitenScrollerState` with these values:
+
+| Value | Type | Description |
+|---|---|---|
+| `count` | `number` | Number of items, or `0` when everything fits and there is nothing to scroll |
+| `current` | `number` | Index of the leftmost visible item, starting from `0` |
+
+### Methods
+
+It returns an object with these methods:
+
+| Method | Description |
 |---|---|
-| `count` | Number of items, or `0` when everything fits and there is nothing to scroll |
-| `current` | Index of the leftmost visible item, starting from `0` |
-
-It returns:
-
-| Function | Description |
-|---|---|
-| `next()` / `prev()` | Scroll to the next / previous item |
+| `next()` | Scroll to the next item |
+| `prev()` | Scroll to the previous item |
 | `goTo(index)` | Scroll to the given item, the shorter way around |
-| `pause()` / `play()` | Pause / resume autoplay |
+| `play()` | Resume autoplay |
+| `pause()` | Pause autoplay |
 | `destroy()` | Stop looping and restore the original order |
 
 ### Sushi aliases

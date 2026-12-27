@@ -69,33 +69,41 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange, onClone, onSettle, autoplay })`
+### 选项
 
-| 选项 | 说明 |
-|---|---|
-| `scroller` | 横向滚动的元素 |
-| `list` | 直接子元素就是各个项目的元素 |
-| `onChange` | 首次会调用一次，此后每当下面的值发生变化时调用（可选） |
-| `onClone` | 每生成一个克隆项，都会在它加入列表后立即调用，参数是这个克隆项和它的原件（可选） |
-| `onSettle` | 滚动停稳、项目重新排列完成后调用，参数与 `onChange` 相同（可选） |
-| `autoplay` | 每个项目停留多久再自动切到下一个，单位为毫秒（可选） |
+`createKaitenScroller` 接收一个包含以下选项的对象：
+
+| 选项 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `scroller` | `HTMLElement` | 是 | 横向滚动的元素 |
+| `list` | `HTMLElement` | 是 | 直接子元素就是各个项目的元素 |
+| `onChange` | `(state: KaitenScrollerState) => void` | 否 | 首次会调用一次，此后每当下面的值发生变化时调用 |
+| `onClone` | `(clone: HTMLElement, original: HTMLElement) => void` | 否 | 每生成一个克隆项，都会在它加入列表后立即调用，参数是这个克隆项和它的原件 |
+| `onSettle` | `(state: KaitenScrollerState) => void` | 否 | 滚动停稳、项目重新排列完成后调用，参数与 `onChange` 相同 |
+| `autoplay` | `number` | 否 | 每个项目停留多久再自动切到下一个，单位为毫秒 |
 
 鼠标悬停、手指触摸、键盘聚焦时，页面切到后台时，还有开启了“减少动态效果”时，自动播放都会先停下来。请放一个调用 `pause()` 的按钮，让用户随时能把它停掉。
 
-`onChange` 接收：
+### 状态
 
-| 值 | 说明 |
+`onChange` 和 `onSettle` 接收的 `KaitenScrollerState` 包含以下值：
+
+| 值 | 类型 | 说明 |
+|---|---|---|
+| `count` | `number` | 项目总数；全部项目都放得下、不需要滚动时为 `0` |
+| `current` | `number` | 当前最靠左的可见项目的下标，从 `0` 开始 |
+
+### 方法
+
+返回的对象有以下方法：
+
+| 方法 | 说明 |
 |---|---|
-| `count` | 项目总数；全部项目都放得下、不需要滚动时为 `0` |
-| `current` | 当前最靠左的可见项目的下标，从 `0` 开始 |
-
-返回：
-
-| 函数 | 说明 |
-|---|---|
-| `next()` / `prev()` | 滚动到下一个 / 上一个项目 |
+| `next()` | 滚动到下一个项目 |
+| `prev()` | 滚动到上一个项目 |
 | `goTo(index)` | 沿较短的环绕方向，滚动到指定下标的项目 |
-| `pause()` / `play()` | 暂停 / 恢复自动播放 |
+| `play()` | 恢复自动播放 |
+| `pause()` | 暂停自动播放 |
 | `destroy()` | 停止循环，恢复到最初的顺序 |
 
 ### 回转寿司别名
