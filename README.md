@@ -69,13 +69,14 @@ document.querySelector("#next").onclick = () => kaiten.next();
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange, autoplay })`
+### `createKaitenScroller({ scroller, list, onChange, onClone, autoplay })`
 
 | Option | Description |
 |---|---|
 | `scroller` | The element that scrolls horizontally |
 | `list` | The element whose direct children are the items |
 | `onChange` | Called once at the start, then whenever the values below change (optional) |
+| `onClone` | Called with each clone and the item it was copied from, right after the clone is added to the list (optional) |
 | `autoplay` | Time each item stays before moving to the next one, in milliseconds (optional) |
 
 Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Provide a button that calls `pause()` so that people can stop it.
@@ -144,7 +145,7 @@ Tested with current versions of Chrome, Firefox, and WebKit. The minimum version
 - Horizontal scrolling only.
 - Use at least two items, all with the same width and spacing.
 - Do not add, remove, or reorder items while it is running. Call `destroy()` first, then create it again.
-- Items are cloned when there are not enough of them. Event listeners inside items do not work on clones, so attach them to `list` instead.
+- Items are cloned when there are not enough of them. Event listeners inside items do not work on clones, so attach them to `list` instead, or attach them again in `onClone`.
 - Do not use `id` inside items. Clones would duplicate it.
 
 ## Development

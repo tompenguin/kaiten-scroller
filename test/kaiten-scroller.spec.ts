@@ -2,37 +2,67 @@ import { expect, test as it, type Page } from "@playwright/test";
 
 const MODULE = "/src/index.ts";
 
+/** Options for the loop a test opens */
+interface LoopHooks {
+  rtl?: boolean;
+  onClone?: boolean;
+  onSettle?: boolean;
+}
+
 /** Lays out 100px items with 10px gaps and makes them loop */
 async function openLoop(
   page: Page,
   count: number,
   width: number,
-  rtl = false,
+  hooks: LoopHooks = {},
 ) {
   await page.goto("/test/");
   await page.evaluate(
-    async ({ count, width, rtl, path }) => {
+    async ({ count, width, hooks, path }) => {
       const itemList = Array.from(
         { length: count },
         (_, i) =>
           `<li style="flex:0 0 100px;height:40px;scroll-snap-align:start"><a href="#${i}">${i}</a></li>`,
       ).join("");
-      document.body.innerHTML = `<div id="scroller" ${rtl ? 'dir="rtl"' : ""} style="width:${width}px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth"><ul style="display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none">${itemList}</ul></div><button id="prev">prev</button><button id="next">next</button><button id="destroy">destroy</button><output></output>`;
+      document.body.innerHTML = `<div id="scroller" ${hooks.rtl ? 'dir="rtl"' : ""} style="width:${width}px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth"><ul style="display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none">${itemList}</ul></div><button id="prev">prev</button><button id="next">next</button><button id="destroy">destroy</button><output></output><span id="clicked"></span>`;
       const find = (selector: string) =>
         document.querySelector(selector) as HTMLElement;
       const { createKaitenScroller } = await import(path);
+      const recorded = window as unknown as {
+        cloneCalls: string[];
+        settleCalls: string[];
+      };
+      recorded.cloneCalls = [];
+      recorded.settleCalls = [];
       const loop = createKaitenScroller({
         scroller: find("#scroller"),
         list: find("#scroller ul"),
         onChange: (state: { count: number; current: number }) => {
           find("output").textContent = `${state.current}/${state.count}`;
         },
+        ...(hooks.onClone && {
+          onClone: (clone: HTMLElement, original: HTMLElement) => {
+            recorded.cloneCalls.push(original.textContent ?? "");
+            clone.dataset.cloneOf = original.textContent ?? "";
+            clone
+              .querySelector("a")
+              ?.addEventListener("click", () => {
+                find("#clicked").textContent =
+                  `clicked:${original.textContent}`;
+              });
+          },
+        }),
+        ...(hooks.onSettle && {
+          onSettle: (state: { count: number; current: number }) => {
+            recorded.settleCalls.push(`${state.current}/${state.count}`);
+          },
+        }),
       });
       find("#prev").onclick = () => loop.prev();
       find("#next").onclick = () => loop.next();
       find("#destroy").onclick = () => loop.destroy();
     },
-    { count, width, rtl, path: MODULE },
+    { count, width, hooks, path: MODULE },
   );
   await expect(page.locator("output")).not.toBeEmpty();
 }
@@ -83,7 +113,7 @@ it("shows the last item when sent back from the first", async ({ page }) => {
 it("loops in RTL, counting items from the start edge on the right", async ({
   page,
 }) => {
-  await openLoop(page, 6, 430, true);
+  await openLoop(page, 6, 430, { rtl: true });
   await expect(page.locator("output")).toHaveText("0/6");
   // In DOM order the visible items are the same as in LTR;
   // on screen they run from the right edge, so the last one sits at the left
@@ -246,4 +276,32 @@ it("restores the original order and makes every item usable after destroy", asyn
     "5",
   ]);
   await expect(page.locator("li[inert]")).toHaveCount(0);
+});
+
+it("calls onClone for each clone, in time to attach listeners to it", async ({
+  page,
+}) => {
+  await openLoop(page, 2, 150, { onClone: true });
+  // Two items are repeated up to 18, so 16 clones are made
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { cloneCalls: string[] }).cloneCalls.length,
+      ),
+    )
+    .toBe(16);
+  await page.click("#next");
+  await expect(page.locator("output")).toHaveText("1/2");
+  // A listener attached in onClone works on the clone that ends up showing
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => {
+        document
+          .querySelector("li[data-clone-of]:not([inert]) a")
+          ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      });
+      return page.locator("#clicked").textContent();
+    })
+    .toMatch(/^clicked:/);
 });

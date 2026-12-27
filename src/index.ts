@@ -55,12 +55,15 @@ export function createKaitenScroller({
   scroller,
   list,
   onChange,
+  onClone,
   autoplay,
 }: {
   scroller: HTMLElement;
   list: HTMLElement;
   /** Called once at the start, then whenever the item count or the leftmost item changes */
   onChange?: (state: KaitenScrollerState) => void;
+  /** Called with each clone and the item it was copied from, right after the clone is added to the list */
+  onClone?: (clone: HTMLElement, original: HTMLElement) => void;
   /**
    * Time each item stays before moving to the next one (ms). Does not move by itself when omitted.
    * Waits while hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred
@@ -75,6 +78,7 @@ export function createKaitenScroller({
     originalList,
     indexMap: new Map(originalList.map((item, index) => [item, index])),
     isRtl: getComputedStyle(scroller).direction === "rtl",
+    onClone,
   };
   let state = INITIAL_LOOP_STATE;
   let step = 0;
@@ -197,6 +201,8 @@ interface LoopDom {
   indexMap: Map<Element, number>;
   /** Whether the scroller flows right to left */
   isRtl: boolean;
+  /** Called with each clone and its original, right after the clone is added */
+  onClone: ((clone: HTMLElement, original: HTMLElement) => void) | undefined;
 }
 
 let rtlScrollModel: RtlScrollModel | undefined;
@@ -297,15 +303,17 @@ function runCommand(
 
 /** Restores the original order, then adds clones up to `total` items */
 function fillList(
-  { list, originalList, indexMap }: LoopDom,
+  { list, originalList, indexMap, onClone }: LoopDom,
   total: number,
 ): void {
   list.replaceChildren(...originalList);
   for (let i = originalList.length; i < total; i++) {
-    const index = i % originalList.length;
-    const copy = originalList[index]?.cloneNode(true) as HTMLElement;
-    indexMap.set(copy, index);
+    const original = originalList[i % originalList.length];
+    if (!original) continue;
+    const copy = original.cloneNode(true) as HTMLElement;
+    indexMap.set(copy, i % originalList.length);
     list.append(copy);
+    onClone?.(copy, original);
   }
 }
 
