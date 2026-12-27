@@ -23,7 +23,8 @@ jobs:
       - run: pnpm build
 
   browser:
-    runs-on: macos-latest
+    # Mac runners are scarce, so only WebKit, which should match Safari, uses one
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -36,5 +37,5 @@ jobs:
           node-version: 26
       - run: pnpm install --frozen-lockfile
       - if: matrix.browser != 'chrome'
-        run: pnpm exec playwright install ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm test:browser --project=${{ matrix.browser }}

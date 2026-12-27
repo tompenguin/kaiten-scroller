@@ -12,7 +12,7 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 56px 0 0;
+  margin: 0;
   font-size: 28px;
 
   img {
@@ -26,6 +26,10 @@ p {
 
 a {
   color: inherit;
+}
+
+header {
+  padding: 32px 0 24px;
 }
 
 button {
@@ -82,14 +86,14 @@ button {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 72svh;
+    height: 64svh;
     min-height: 360px;
     padding-bottom: 48px;
     scroll-snap-stop: always;
   }
 
   svg {
-    width: min(56vw, 44svh);
+    width: min(56vw, 38svh);
   }
 
   h2 {
@@ -155,7 +159,7 @@ button {
 }
 
 #lane {
-  margin-top: 40px;
+  margin-top: 64px;
 
   .scroller {
     max-width: 976px;

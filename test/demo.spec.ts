@@ -5,7 +5,7 @@ const current = (page: Page) =>
   page.locator('#hero .dots [aria-current="true"]');
 
 /** Moves the pointer off the carousel, which would otherwise wait */
-const leave = (page: Page) => page.mouse.move(0, 700);
+const leave = (page: Page) => page.mouse.move(0, 0);
 
 it.beforeEach(async ({ page }) => {
   await page.clock.install();
