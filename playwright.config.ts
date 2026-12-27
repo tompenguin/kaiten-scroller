@@ -1,18 +1,23 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 5179;
-
 export default defineConfig({
   testDir: "test",
   fullyParallel: true,
-  use: { baseURL: `http://localhost:${PORT}` },
+  use: { baseURL: "http://localhost:5179" },
   projects: [
-    { name: "chromium", use: devices["Desktop Chrome"] },
+    { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "firefox", use: devices["Desktop Firefox"] },
     { name: "webkit", use: devices["Desktop Safari"] },
   ],
-  webServer: {
-    command: `pnpm exec vite --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/test/`,
-  },
+  webServer: [
+    {
+      command: "pnpm exec vite --port 5179 --strictPort",
+      url: "http://localhost:5179/test/",
+    },
+    {
+      command:
+        "pnpm exec astro build --root examples/astro && pnpm exec vite preview --outDir examples/astro/dist --port 5180 --strictPort",
+      url: "http://localhost:5180/",
+    },
+  ],
 });

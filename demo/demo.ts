@@ -1,12 +1,12 @@
 import { createKaitenScroller } from "../src/index.ts";
 
 const SUSHI_LIST = [
-  { name: "まぐろ", neta: "#e5484d", line: "#ffb3ad", plate: "#c8353a" },
-  { name: "サーモン", neta: "#ff8f5a", line: "#ffd9c2", plate: "#2f6fb5" },
-  { name: "たまご", neta: "#ffcf4a", line: "#f0b429", plate: "#3c8f5a" },
-  { name: "いか", neta: "#f4f1f4", line: "#d9d3dc", plate: "#c99a2e" },
-  { name: "はまち", neta: "#f6c1b8", line: "#d9736b", plate: "#2f6fb5" },
-  { name: "あなご", neta: "#a8683a", line: "#6f3f1d", plate: "#2b2520" },
+  { name: "Tuna", neta: "#e5484d", line: "#ffb3ad", plate: "#c8353a" },
+  { name: "Salmon", neta: "#ff8f5a", line: "#ffd9c2", plate: "#2f6fb5" },
+  { name: "Egg", neta: "#ffcf4a", line: "#f0b429", plate: "#3c8f5a" },
+  { name: "Squid", neta: "#f4f1f4", line: "#d9d3dc", plate: "#c99a2e" },
+  { name: "Yellowtail", neta: "#f6c1b8", line: "#d9736b", plate: "#2f6fb5" },
+  { name: "Eel", neta: "#a8683a", line: "#6f3f1d", plate: "#2b2520" },
 ];
 
 const find = (id: string) => document.getElementById(id) as HTMLElement;

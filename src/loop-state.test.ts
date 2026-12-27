@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INITIAL_LOOP_STATE, type LoopView, reduceLoop } from "./loop-state.ts";
 
-// 6 枚のうち 4 枚が見える幅。控えは左右に 10 枚ずつ
+// 4 of 6 items are visible, with 10 spares on each side
 const view: LoopView = {
   position: 0,
   current: 0,
@@ -14,8 +14,8 @@ const view: LoopView = {
 const ready = reduceLoop(INITIAL_LOOP_STATE, { type: "settle" }, view).state;
 const next = { type: "send", direction: 1 } as const;
 
-describe("並べ直す", () => {
-  it("最初は、左右に控えを置き、最初の項目を左端に出す", () => {
+describe("arranging", () => {
+  it("places spares on both sides and starts from the first item", () => {
     expect(
       reduceLoop(INITIAL_LOOP_STATE, { type: "settle" }, view).command,
     ).toEqual({
@@ -26,7 +26,7 @@ describe("並べ直す", () => {
     });
   });
 
-  it("幅が変わっても、左端の項目は変えない", () => {
+  it("keeps the leftmost item when the width changes", () => {
     const { command } = reduceLoop(
       ready,
       { type: "settle" },
@@ -40,7 +40,7 @@ describe("並べ直す", () => {
     });
   });
 
-  it("すべて収まる幅では、もとの並びに戻し、矢印を押しても送らない", () => {
+  it("restores the original order and ignores send when everything fits", () => {
     const { state, command } = reduceLoop(
       ready,
       { type: "settle" },
@@ -56,15 +56,15 @@ describe("並べ直す", () => {
   });
 });
 
-describe("止まる", () => {
-  it("送った分だけ付け替え、見えている項目だけを操作の対象にする", () => {
+describe("settling", () => {
+  it("moves as many items as were scrolled and exposes only the visible ones", () => {
     expect(
       reduceLoop(ready, { type: "settle" }, { ...view, position: 13 })
         .command,
     ).toEqual({ shift: 3, jump: 10, shown: { from: 10, to: 14 } });
   });
 
-  it("指で触れているか、項目にフォーカスがあるあいだは、何もしない", () => {
+  it("does nothing while touched or while an item has focus", () => {
     const touching = reduceLoop(ready, { type: "touch" }, view).state;
     const moved = { ...view, position: 13, width: 343 };
     expect(reduceLoop(touching, { type: "settle" }, moved).command).toEqual(
@@ -82,15 +82,15 @@ describe("止まる", () => {
   });
 });
 
-describe("矢印で送る", () => {
-  it("動いている途中に続けて押すと、押した数だけ先へ送る", () => {
+describe("sending", () => {
+  it("advances once per call when called while scrolling", () => {
     const first = reduceLoop(ready, next, { ...view, position: 10 });
     expect(first.command).toEqual({ scroll: 11 });
     const second = reduceLoop(first.state, next, { ...view, position: 10.3 });
     expect(second.command).toEqual({ scroll: 12 });
   });
 
-  it("指で触れたら、送り先を忘れ、今の位置から送る", () => {
+  it("forgets the target when touched and sends from the current position", () => {
     const sent = reduceLoop(ready, next, { ...view, position: 10 }).state;
     const touched = reduceLoop(sent, { type: "touch" }, view).state;
     expect(
@@ -98,7 +98,7 @@ describe("矢印で送る", () => {
     ).toEqual({ scroll: 16 });
   });
 
-  it("控えが尽きたら、付け替えてから送る", () => {
+  it("moves items before scrolling when the spares run out", () => {
     expect(
       reduceLoop(ready, next, { ...view, position: 20 }).command,
     ).toEqual({ shift: 10, jump: 10, scroll: 11 });

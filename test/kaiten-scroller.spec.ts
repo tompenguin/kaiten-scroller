@@ -2,7 +2,7 @@ import { expect, test as it, type Page } from "@playwright/test";
 
 const MODULE = "/src/index.ts";
 
-/** 幅 100px・間隔 10px の項目を並べ、途切れず送れるようにする */
+/** Lays out 100px items with 10px gaps and makes them loop */
 async function openLoop(page: Page, count: number, width: number) {
   await page.goto("/test/");
   await page.evaluate(
@@ -12,7 +12,7 @@ async function openLoop(page: Page, count: number, width: number) {
         (_, i) =>
           `<li style="flex:0 0 100px;height:40px;scroll-snap-align:start"><a href="#${i}">${i}</a></li>`,
       ).join("");
-      document.body.innerHTML = `<div id="scroller" style="width:${width}px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth"><ul style="display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none">${itemList}</ul></div><button id="prev">前</button><button id="next">次</button><button id="destroy">やめる</button><output></output>`;
+      document.body.innerHTML = `<div id="scroller" style="width:${width}px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth"><ul style="display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none">${itemList}</ul></div><button id="prev">prev</button><button id="next">next</button><button id="destroy">destroy</button><output></output>`;
       const find = (selector: string) =>
         document.querySelector(selector) as HTMLElement;
       const { createKaitenScroller } = await import(path);
@@ -32,7 +32,7 @@ async function openLoop(page: Page, count: number, width: number) {
   await expect(page.locator("output")).not.toBeEmpty();
 }
 
-/** 見えている項目の番号を、左から順に返す */
+/** Returns the visible item numbers from left to right */
 const listVisible = (page: Page) =>
   page.evaluate(() => {
     const frame = document.querySelector("#scroller")?.getBoundingClientRect();
@@ -44,7 +44,19 @@ const listVisible = (page: Page) =>
       .map((item) => Number(item.textContent));
   });
 
-it("次へ送り続けると、最後の次に最初の項目が続く", async ({ page }) => {
+/**
+ * Moves focus forward and returns the text of the focused element, or "scroller" for the scroller itself.
+ * Firefox also stops at the scroller, and Safari needs Option to stop at links
+ */
+async function pressTab(page: Page, browserName: string) {
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  return page.evaluate(() => {
+    const element = document.activeElement;
+    return element?.id === "scroller" ? "scroller" : (element?.textContent ?? "");
+  });
+}
+
+it("continues from the last item to the first when sent forward", async ({ page }) => {
   await openLoop(page, 6, 430);
   await expect(page.locator("output")).toHaveText("0/6");
   for (let i = 1; i <= 7; i++) {
@@ -56,14 +68,14 @@ it("次へ送り続けると、最後の次に最初の項目が続く", async (
   }
 });
 
-it("最初の項目から前へ送ると、最後の項目が出る", async ({ page }) => {
+it("shows the last item when sent back from the first", async ({ page }) => {
   await openLoop(page, 6, 430);
   await page.click("#prev");
   await expect.poll(() => listVisible(page)).toEqual([5, 0, 1, 2]);
   await expect(page.locator("output")).toHaveText("5/6");
 });
 
-it("続けて 4 回押すと、4 つ先へ送る", async ({ page }) => {
+it("advances four items when sent four times in a row", async ({ page }) => {
   await openLoop(page, 8, 430);
   await page.evaluate(() => {
     const next = document.querySelector("#next") as HTMLElement;
@@ -72,7 +84,34 @@ it("続けて 4 回押すと、4 つ先へ送る", async ({ page }) => {
   await expect.poll(() => listVisible(page)).toEqual([4, 5, 6, 7]);
 });
 
-it("項目が少なくても、途切れず送れる", async ({ page }) => {
+it("does not lose a send made just before the items are rearranged", async ({
+  page,
+}) => {
+  await openLoop(page, 6, 430);
+  const delayList = [100, 106, 110, 113, 116, 118];
+  for (const [index, delay] of delayList.entries()) {
+    await page.evaluate(async (delay) => {
+      const find = (selector: string) =>
+        document.querySelector(selector) as HTMLElement;
+      const scroller = find("#scroller");
+      // Send again `delay` ms after the last scroll event
+      await new Promise<void>((resolve) => {
+        let timer = 0;
+        scroller.addEventListener("scroll", () => {
+          clearTimeout(timer);
+          timer = window.setTimeout(resolve, delay);
+        });
+        find("#next").click();
+      });
+      find("#next").click();
+    }, delay);
+    await expect
+      .poll(() => listVisible(page))
+      .toEqual([0, 1, 2, 3].map((n) => (n + (index + 1) * 2) % 6));
+  }
+});
+
+it("loops even with few items", async ({ page }) => {
   await openLoop(page, 2, 150);
   for (const visible of [
     [1, 0],
@@ -84,14 +123,14 @@ it("項目が少なくても、途切れず送れる", async ({ page }) => {
   }
 });
 
-it("すべて収まるときは、送らない", async ({ page }) => {
+it("does not scroll when everything fits", async ({ page }) => {
   await openLoop(page, 3, 430);
   await expect(page.locator("output")).toHaveText("0/0");
   await page.click("#next");
   expect(await listVisible(page)).toEqual([0, 1, 2]);
 });
 
-it("幅が変わっても、左端の項目は変わらない", async ({ page }) => {
+it("keeps the leftmost item when the width changes", async ({ page }) => {
   await openLoop(page, 6, 430);
   await page.click("#next");
   await expect.poll(() => listVisible(page)).toEqual([1, 2, 3, 4]);
@@ -101,25 +140,32 @@ it("幅が変わっても、左端の項目は変わらない", async ({ page })
   await expect.poll(() => listVisible(page)).toEqual([1, 2]);
 });
 
-it("Tab キーは見えている項目だけを通り、一覧の外へ抜ける", async ({ page }) => {
-  await openLoop(page, 6, 430);
-  const list: string[] = [];
-  for (let i = 0; i < 5; i++) {
-    await page.keyboard.press("Tab");
-    // 送りが止まって付け替わる時間を待つ
-    await page.waitForTimeout(200);
-    list.push(
-      await page.evaluate(() => document.activeElement?.textContent ?? ""),
-    );
-  }
-  expect(list).toEqual(["0", "1", "2", "3", "前"]);
-});
-
-it("並べ直すときに項目へフォーカスがあれば、フォーカスを残し、外れてから並べ直す", async ({
+it("reaches only visible items with Tab, then leaves the list", async ({
   page,
+  browserName,
 }) => {
   await openLoop(page, 6, 430);
-  await page.keyboard.press("Tab");
+  const list: string[] = [];
+  while (list.at(-1) !== "prev" && list.length < 10) {
+    list.push(await pressTab(page, browserName));
+    // Wait until scrolling stops and items are moved
+    await page.waitForTimeout(200);
+  }
+  expect(list.filter((text) => text !== "scroller")).toEqual([
+    "0",
+    "1",
+    "2",
+    "3",
+    "prev",
+  ]);
+});
+
+it("keeps focus on an item when resized, and rearranges after it leaves", async ({
+  page,
+  browserName,
+}) => {
+  await openLoop(page, 6, 430);
+  while ((await pressTab(page, browserName)) === "scroller");
   await page.evaluate(() => {
     (document.querySelector("#scroller") as HTMLElement).style.width = "210px";
   });
@@ -129,7 +175,7 @@ it("並べ直すときに項目へフォーカスがあれば、フォーカス�
   await expect(page.locator("li:not([inert])")).toHaveCount(2);
 });
 
-it("やめると、もとの並びに戻り、すべての項目を操作できる", async ({ page }) => {
+it("restores the original order and makes every item usable after destroy", async ({ page }) => {
   await openLoop(page, 6, 430);
   await page.click("#next");
   await expect.poll(() => listVisible(page)).toEqual([1, 2, 3, 4]);

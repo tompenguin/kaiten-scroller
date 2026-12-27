@@ -1,0 +1,43 @@
+---
+import "../../../carousel.css";
+
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+---
+
+<div data-carousel>
+  <div class="scroller">
+    <ul>{items.map((item) => <li>{item}</li>)}</ul>
+  </div>
+  <button data-prev type="button">Previous</button>
+  <output></output>
+  <button data-next type="button">Next</button>
+</div>
+
+<script>
+  import { createKaitenScroller } from "kaiten-scroller";
+
+  for (const root of document.querySelectorAll("[data-carousel]")) {
+    const scroller = root.querySelector<HTMLElement>(".scroller");
+    const list = root.querySelector<HTMLElement>("ul");
+    const output = root.querySelector("output");
+    if (!scroller || !list || !output) continue;
+
+    const kaiten = createKaitenScroller({
+      scroller,
+      list,
+      onChange: ({ count, current }) => {
+        output.textContent = count > 0 ? `${current + 1} / ${count}` : "";
+      },
+    });
+    root
+      .querySelector("[data-prev]")
+      ?.addEventListener("click", () => kaiten.send(-1));
+    root
+      .querySelector("[data-next]")
+      ?.addEventListener("click", () => kaiten.send(1));
+  }
+</script>

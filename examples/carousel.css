@@ -1,0 +1,27 @@
+.scroller {
+  width: 430px;
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  ul {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: 0 0 100px;
+    padding: 24px 0;
+    text-align: center;
+    background: #f3eee6;
+    scroll-snap-align: start;
+  }
+}

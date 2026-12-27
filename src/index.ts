@@ -7,23 +7,23 @@ import {
 } from "./loop-state.ts";
 
 export interface KaitenScrollerState {
-  /** 項目の数。すべて収まっていて送る必要が無いときは 0 */
+  /** Number of items, or 0 when everything fits and there is nothing to scroll */
   count: number;
-  /** 左端に見えている項目の、もとの並びでの番号 */
+  /** Original index of the leftmost visible item */
   current: number;
 }
 
 export interface KaitenScroller {
-  /** 1 つ次（1）か、1 つ前（-1）の項目へ送る */
+  /** Scrolls to the next (1) or previous (-1) item */
   send: (direction: 1 | -1) => void;
-  /** ループをやめ、一覧をもとの並びに戻す */
+  /** Stops looping and restores the original order */
   destroy: () => void;
 }
 
-/** スクロールが止まったとみなすまでの時間（ms） */
+/** Time without scrolling after which it counts as stopped (ms) */
 const SETTLE_DELAY = 120;
 
-/** ブラウザのイベントと、送りの操作の対応 */
+/** Browser events and the loop events they trigger */
 const EVENT_MAP: Record<string, LoopEvent> = {
   touchstart: { type: "touch" },
   touchend: { type: "release" },
@@ -32,13 +32,13 @@ const EVENT_MAP: Record<string, LoopEvent> = {
 };
 
 /**
- * 横スクロールの一覧を、最後の項目の次に最初の項目が続くようにする。
- * 画面の外に出た項目を反対の端へ付け替える。左右に控える項目が足りなければ、写しを足す。見た目は変えない。
+ * Makes a horizontally scrolling list loop, so that the first item follows the last one.
+ * Items that leave the screen are moved to the opposite end, and clones are added when there are not enough items.
  *
- * 使う側で用意するもの:
- * - `list` の子は、幅と間隔のそろった項目だけにし、2 つ以上並べる
- * - `scroller` に `overflow-x: auto` と `scroll-snap-type`、項目に `scroll-snap-align: start` を付ける
- * - 送るときの動きは、`scroller` の `scroll-behavior` で決める
+ * Requirements:
+ * - `list` has two or more direct children, all with the same width and spacing
+ * - `scroller` has `overflow-x: auto` and `scroll-snap-type`, and items have `scroll-snap-align: start`
+ * - `scroll-behavior` on `scroller` decides whether scrolling is animated
  */
 export function createKaitenScroller({
   scroller,
@@ -47,7 +47,7 @@ export function createKaitenScroller({
 }: {
   scroller: HTMLElement;
   list: HTMLElement;
-  /** 項目の数か、左端の項目が変わったかもしれないときに呼ばれる */
+  /** Called when the item count or the leftmost item may have changed */
   onChange?: (state: KaitenScrollerState) => void;
 }): KaitenScroller {
   const originalList = [...list.children] as HTMLElement[];
@@ -88,7 +88,11 @@ export function createKaitenScroller({
   observer.observe(scroller);
 
   return {
-    send: (direction) => dispatch({ type: "send", direction }),
+    send: (direction) => {
+      dispatch({ type: "send", direction });
+      // Put off rearranging, which would cancel the scroll that has just started
+      settleLater();
+    },
     destroy: () => {
       controller.abort();
       observer.disconnect();
@@ -99,17 +103,17 @@ export function createKaitenScroller({
   };
 }
 
-/** 送る一覧の要素 */
+/** Elements of the looping list */
 interface LoopDom {
   scroller: HTMLElement;
   list: HTMLElement;
-  /** もとからある項目 */
+  /** Original items */
   originalList: readonly HTMLElement[];
-  /** 項目（写しも含む）と、もとの並びでの番号 */
+  /** Items, including clones, and their original index */
   indexMap: Map<Element, number>;
 }
 
-/** 画面の今のようすを読む */
+/** Reads what is on screen now */
 function readView({
   scroller,
   list,
@@ -136,7 +140,7 @@ function readView({
   };
 }
 
-/** 決まったとおりに画面を変える */
+/** Applies a command to the page */
 function runCommand(
   dom: LoopDom,
   { fill, shift = 0, jump, scroll, shown }: LoopCommand,
@@ -155,7 +159,7 @@ function runCommand(
     });
 }
 
-/** もとの並びに戻し、`total` 枚になるまで写しを足す */
+/** Restores the original order, then adds clones up to `total` items */
 function fillList(
   { list, originalList, indexMap }: LoopDom,
   total: number,
@@ -169,7 +173,7 @@ function fillList(
   }
 }
 
-/** 続けて呼ばれているあいだは待ち、止まってから `delay` ms 後に 1 回だけ `callback` を呼ぶ */
+/** Calls `callback` once, `delay` ms after the last call */
 function debounce(
   callback: () => void,
   delay: number,

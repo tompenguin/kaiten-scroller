@@ -1,28 +1,28 @@
 import { countLoopShift, type LoopPlan, planLoop } from "./loop-plan.ts";
 
 export interface LoopState {
-  /** 並べ方。すべて収まっていて送る必要が無いときは `undefined` */
+  /** The layout. `undefined` when everything fits and there is nothing to scroll */
   plan?: LoopPlan | undefined;
-  /** 並べ方を決めたときの幅 */
+  /** Width the layout was decided for */
   width: number;
-  /** 矢印で送っている先の位置 */
+  /** Position being scrolled to by `send` */
   target?: number | undefined;
   isTouching: boolean;
 }
 
-/** 画面から読み取った、今のようす。位置は、左から何枚目か（送っている途中は小数） */
+/** What is on screen now. Position is counted in items from the left (fractional while scrolling) */
 export interface LoopView {
   position: number;
-  /** 左端に見えている項目の、もとの並びでの番号 */
+  /** Original index of the leftmost visible item */
   current: number;
-  /** もとの項目の数 */
+  /** Number of original items */
   count: number;
   itemWidth: number;
-  /** 項目 1 枚分の送り幅（項目の幅 + 間隔） */
+  /** Distance between items (item width + gap) */
   step: number;
-  /** 項目を並べる場所の幅 */
+  /** Width of the area that shows the items */
   width: number;
-  /** キーボードのフォーカスが項目にあるか */
+  /** Whether an item has keyboard focus */
   isFocused: boolean;
 }
 
@@ -33,23 +33,23 @@ export type LoopEvent =
   | { type: "scroll" }
   | { type: "settle" };
 
-/** 画面にすること。上から順に行う */
+/** What to do to the page, applied from top to bottom */
 export interface LoopCommand {
-  /** もとの並びに戻し、この枚数になるまで写しを足す */
+  /** Restore the original order, then add clones up to this count */
   fill?: number;
-  /** 左端から右端へ付け替える枚数。負の数は右端から左端へ */
+  /** Number of items to move from the start to the end. Negative means the other way */
   shift?: number;
-  /** 見た目を変えずに、この位置へ移る */
+  /** Move to this position without any visible change */
   jump?: number;
-  /** この位置まで、動きを付けて送る */
+  /** Scroll to this position */
   scroll?: number;
-  /** キーボードと読み上げの対象にする項目の範囲。ほかは対象から外す */
+  /** Range of items reachable by keyboard and screen readers. The rest are made inert */
   shown?: { from: number; to: number };
 }
 
 export const INITIAL_LOOP_STATE: LoopState = { width: 0, isTouching: false };
 
-/** 今の状態と操作から、次の状態と、画面にすることを決める */
+/** Decides the next state and what to do to the page */
 export function reduceLoop(
   state: LoopState,
   event: LoopEvent,
@@ -68,7 +68,7 @@ export function reduceLoop(
     case "send":
       return send(state, event.direction, view);
     case "settle":
-      // 項目にフォーカスがあるあいだは並びを変えない。フォーカスが消えたり、Tab で先へ抜けられなくなったりするのを防ぐ
+      // Keep the order while an item has focus, so that focus is not lost and Tab can leave the list
       if (state.isTouching || view.isFocused) return { state, command: {} };
       return view.width === state.width
         ? settle(state, view)
@@ -86,7 +86,7 @@ function send(state: LoopState, direction: 1 | -1, { position }: LoopView) {
   if (target >= 0 && target <= last)
     return { state: { ...state, target }, command: { scroll: target } };
 
-  // 動いている途中で付け替えると送りが止まるので、控えが尽きたときだけ付け替える
+  // Moving items interrupts scrolling, so do it only when the spares run out
   const shift = countLoopShift(plan, position, from);
   const shifted = Math.min(Math.max(target - shift, 0), last);
   return {
@@ -95,7 +95,7 @@ function send(state: LoopState, direction: 1 | -1, { position }: LoopView) {
   };
 }
 
-/** 止まったところの左右に、控えをそろえ直す */
+/** Rebalances the spares around where scrolling stopped */
 function settle(state: LoopState, { position, count }: LoopView) {
   const { plan } = state;
   if (!plan) return { state, command: { shown: { from: 0, to: count } } };
@@ -112,7 +112,7 @@ function settle(state: LoopState, { position, count }: LoopView) {
   };
 }
 
-/** 幅に合わせて並べ直す。今見えている項目は左端に残す */
+/** Lays items out again for the current width, keeping the leftmost item in place */
 function arrange(state: LoopState, view: LoopView) {
   const plan = planLoop(view);
   const total = plan?.total ?? view.count;

@@ -1,18 +1,18 @@
-/** 途切れずに送るための、項目の並べ方 */
+/** How items are laid out so that they can loop */
 export interface LoopPlan {
-  /** 画面に一部でも見える項目の枚数 */
+  /** Number of items that are at least partly visible */
   visible: number;
-  /** 並べる項目の枚数。見える分のほかに、左右に控えを置けるだけ要る */
+  /** Number of items to lay out: the visible ones plus spares on both sides */
   total: number;
 }
 
-/** 小数の丸めで生じる、寸法のずれの許容（px） */
+/** Tolerance for size differences caused by rounding (px) */
 const TOLERANCE = 1;
 
-/** 左右に控えておく枚数。素早く続けて送っても、端に当たらないだけ要る */
+/** Spare items to keep on each side, enough not to hit the edge when sent repeatedly */
 const SPARE = 8;
 
-/** 項目の並べ方を決める。すべて収まっているか、寸法が取れていないときは `undefined` */
+/** Decides the layout. `undefined` when everything fits or sizes are not available yet */
 export function planLoop({
   count,
   itemWidth,
@@ -21,9 +21,9 @@ export function planLoop({
 }: {
   count: number;
   itemWidth: number;
-  /** 項目 1 枚分の送り幅（項目の幅 + 間隔） */
+  /** Distance between items (item width + gap) */
   step: number;
-  /** 項目を並べる場所の幅 */
+  /** Width of the area that shows the items */
   width: number;
 }): LoopPlan | undefined {
   if (step <= 0 || (count - 1) * step + itemWidth <= width + TOLERANCE)
@@ -34,10 +34,10 @@ export function planLoop({
 }
 
 /**
- * 送った先の左右に同じだけ項目が残るように、左端から右端へ付け替える枚数を返す。負の数は右端から左端へ。
- * 今見えている項目は付け替えない
- * @param position 今の位置（左から何枚目か。送っている途中は小数）
- * @param target 送る先の位置
+ * Returns how many items to move from the start to the end so that the target has equal spares on both sides.
+ * Negative means from the end to the start. Items that are currently visible are never moved.
+ * @param position current position in items from the left (fractional while scrolling)
+ * @param target position to scroll to
  */
 export function countLoopShift(
   { visible, total }: LoopPlan,

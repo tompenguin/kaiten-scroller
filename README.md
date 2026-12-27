@@ -2,26 +2,30 @@
 
 # kaiten-scroller
 
-横スクロールをループさせる小さなライブラリ
+A small library for looping horizontal scroll.
 
-## インストール
+Zero dependencies.
+
+[Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md)
+
+## Install
 
 ```sh
 npm install kaiten-scroller
 ```
 
-## 使い方
+## Usage
 
 ```html
 <div id="scroller">
   <ul>
-    <li>まぐろ</li>
-    <li>サーモン</li>
-    <li>たまご</li>
+    <li>Tuna</li>
+    <li>Salmon</li>
+    <li>Egg</li>
   </ul>
 </div>
-<button id="prev">前へ</button>
-<button id="next">次へ</button>
+<button id="prev">Previous</button>
+<button id="next">Next</button>
 ```
 
 ```css
@@ -67,44 +71,68 @@ document.querySelector("#next").onclick = () => kaiten.send(1);
 
 ### `createKaitenScroller({ scroller, list, onChange })`
 
-| 引数 | 内容 |
+| Option | Description |
 |---|---|
-| `scroller` | 横スクロールする要素 |
-| `list` | 項目を直接の子に持つ要素 |
-| `onChange` | 位置が変わったときに呼ばれる関数（省略可）。同じ値で続けて呼ばれることがある |
+| `scroller` | The element that scrolls horizontally |
+| `list` | The element whose direct children are the items |
+| `onChange` | Called when the position changes (optional). May be called repeatedly with the same values |
 
-`onChange` は次の値を受け取ります。
+`onChange` receives:
 
-| 値 | 内容 |
+| Value | Description |
 |---|---|
-| `count` | 項目の数。すべて収まっていてスクロールが要らないときは `0` |
-| `current` | 左端に見えている項目の番号（`0` から） |
+| `count` | Number of items, or `0` when everything fits and there is nothing to scroll |
+| `current` | Index of the leftmost visible item, starting from `0` |
 
-戻り値には次の関数があります。
+It returns:
 
-| 関数 | 内容 |
+| Function | Description |
 |---|---|
-| `send(1)` / `send(-1)` | 1 つ次／前の項目へ送る |
-| `destroy()` | ループをやめ、もとの並びに戻す |
+| `send(1)` / `send(-1)` | Scroll to the next / previous item |
+| `destroy()` | Stop looping and restore the original order |
 
-## 制限
+## Frameworks
 
-- 横方向だけに対応しています。
-- 項目は 2 つ以上並べ、幅と間隔をそろえてください。
-- 動かしているあいだは、項目を増減したり並べ替えたりしないでください。変えるときは `destroy()` してから作り直します。
-- 項目が足りないときは写しを足します。項目の中の要素に付けたイベントは写しでは動かないので、`list` にまとめて付けてください。
-- 項目の中では `id` を使わないでください。写しと重複します。
+Works with plain JavaScript, React, Preact, Vue, and Astro.
 
-## 開発
+| | Example |
+|---|---|
+| JavaScript | [examples/vanilla](examples/vanilla/main.ts) |
+| React | [examples/react](examples/react/carousel.tsx) |
+| Preact | [examples/preact](examples/preact/carousel.tsx) |
+| Vue | [examples/vue](examples/vue/carousel.vue) |
+| Astro | [examples/astro](examples/astro/src/components/carousel.astro) |
+
+In React, Preact, and Vue, change the component's `key` whenever the items change so that it is recreated.
+
+## Browser support
+
+| Chrome / Edge | Firefox | Safari (including iOS) |
+|---|---|---|
+| 102+ | 112+ | 15.5+ |
+
+Tested with current versions of Chrome, Firefox, and WebKit. The minimum versions are based on the browser features used.
+
+## Limitations
+
+- Horizontal scrolling only.
+- Use at least two items, all with the same width and spacing.
+- Do not add, remove, or reorder items while it is running. Call `destroy()` first, then create it again.
+- Items are cloned when there are not enough of them. Event listeners inside items do not work on clones, so attach them to `list` instead.
+- Do not use `id` inside items. Clones would duplicate it.
+
+## Development
 
 ```sh
 pnpm install
 pnpm dev
 pnpm test
-pnpm exec playwright install
+pnpm exec playwright install firefox webkit
 pnpm test:browser
 ```
 
-## ライセンス
+`pnpm test:browser` also requires Google Chrome.
+
+## License
 
 [MIT](LICENSE)
