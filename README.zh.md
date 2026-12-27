@@ -69,7 +69,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange, onClone, autoplay })`
+### `createKaitenScroller({ scroller, list, onChange, onClone, onSettle, autoplay })`
 
 | 选项 | 说明 |
 |---|---|
@@ -77,6 +77,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 | `list` | 直接子元素为各个项目的元素 |
 | `onChange` | 一开始调用一次，之后在下述值发生变化时调用（可选） |
 | `onClone` | 每创建一个克隆，就会在它被加入列表之后立即调用，参数为该克隆和被复制的项目（可选） |
+| `onSettle` | 当滚动停止且项目重新排列完成后调用，参数与 `onChange` 相同（可选） |
 | `autoplay` | 每个项目停留的时间，之后自动移到下一个（毫秒，可选） |
 
 当列表被悬停、触摸或聚焦时，当页面隐藏时，以及当用户偏好减少动态效果时，自动播放会暂停。请提供一个调用 `pause()` 的按钮，让用户可以停止它。

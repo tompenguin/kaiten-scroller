@@ -69,7 +69,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange, onClone, autoplay })`
+### `createKaitenScroller({ scroller, list, onChange, onClone, onSettle, autoplay })`
 
 | Option | Description |
 |---|---|
@@ -77,6 +77,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 | `list` | The element whose direct children are the items |
 | `onChange` | Called once at the start, then whenever the values below change (optional) |
 | `onClone` | Called with each clone and the item it was copied from, right after the clone is added to the list (optional) |
+| `onSettle` | Called when scrolling has settled and the items have been rearranged, with the same values as `onChange` (optional) |
 | `autoplay` | Time each item stays before moving to the next one, in milliseconds (optional) |
 
 Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Provide a button that calls `pause()` so that people can stop it.

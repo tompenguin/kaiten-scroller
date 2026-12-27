@@ -305,3 +305,20 @@ it("calls onClone for each clone, in time to attach listeners to it", async ({
     })
     .toMatch(/^clicked:/);
 });
+
+it("calls onSettle after scrolling settles, with the settled state", async ({
+  page,
+}) => {
+  await openLoop(page, 6, 430, { onSettle: true });
+  await page.click("#next");
+  await expect(page.locator("output")).toHaveText("1/6");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (
+          window as unknown as { settleCalls: string[] }
+        ).settleCalls.at(-1),
+      ),
+    )
+    .toBe("1/6");
+});

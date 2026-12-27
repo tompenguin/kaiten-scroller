@@ -69,7 +69,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange, onClone, autoplay })`
+### `createKaitenScroller({ scroller, list, onChange, onClone, onSettle, autoplay })`
 
 | 引数 | 内容 |
 |---|---|
@@ -77,6 +77,7 @@ document.querySelector("#next").onclick = () => kaiten.next();
 | `list` | 項目を直接の子に持つ要素 |
 | `onChange` | 最初に 1 回と、下の値が変わったときに呼ばれる関数（省略可） |
 | `onClone` | 写しが作られるたびに、リストへ加えられた直後に、その写しと複製元の項目を引数に呼ばれる関数（省略可） |
+| `onSettle` | スクロールが止まって項目の並び替えが終わったときに、`onChange` と同じ値を引数に呼ばれる関数（省略可） |
 | `autoplay` | 次の項目へ自動で送るまでの時間（ミリ秒、省略可） |
 
 自動で送るのは、マウスを載せているあいだ、触れているあいだ、フォーカスがあるあいだ、ページが隠れているあいだは待ちます。「視差効果を減らす」設定のときは送りません。利用者が止められるように、`pause()` を呼ぶボタンを置いてください。

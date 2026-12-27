@@ -56,6 +56,7 @@ export function createKaitenScroller({
   list,
   onChange,
   onClone,
+  onSettle,
   autoplay,
 }: {
   scroller: HTMLElement;
@@ -64,6 +65,8 @@ export function createKaitenScroller({
   onChange?: (state: KaitenScrollerState) => void;
   /** Called with each clone and the item it was copied from, right after the clone is added to the list */
   onClone?: (clone: HTMLElement, original: HTMLElement) => void;
+  /** Called when scrolling has settled and the items have been rearranged, with the current state */
+  onSettle?: (state: KaitenScrollerState) => void;
   /**
    * Time each item stays before moving to the next one (ms). Does not move by itself when omitted.
    * Waits while hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred
@@ -100,6 +103,8 @@ export function createKaitenScroller({
     step = view.step;
     runCommand(dom, next.command, step);
     report();
+    // A settle is complete only once its rearranging and inert updates are applied
+    if (event.type === "settle" && reported) onSettle?.(reported);
   };
 
   const controller = new AbortController();
