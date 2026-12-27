@@ -173,11 +173,15 @@ export function createKaitenScroller({
   };
 }
 
+/** Whether reduced motion is preferred */
+const prefersReducedMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** Whether autoplay should wait. Touch screens keep `:hover` after a tap, so it counts only with a pointer */
 function isBusy(scroller: HTMLElement) {
   return (
     document.hidden ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    prefersReducedMotion() ||
     !!scroller.querySelector(":focus-visible") ||
     (matchMedia("(hover: hover)").matches && scroller.matches(":hover"))
   );
@@ -280,7 +284,11 @@ function runCommand(
       behavior: "instant",
     });
   if (scroll !== undefined)
-    scroller.scrollTo({ left: convertScroll(dom, scroll * step) });
+    scroller.scrollTo({
+      left: convertScroll(dom, scroll * step),
+      // Leave the animation to the CSS, unless reduced motion is preferred
+      behavior: prefersReducedMotion() ? "instant" : "auto",
+    });
   if (shown)
     [...list.children].forEach((item, index) => {
       (item as HTMLElement).inert = index < shown.from || index >= shown.to;
