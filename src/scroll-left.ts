@@ -8,6 +8,7 @@ export type RtlScrollModel = "negative" | "reverse";
 /**
  * Converts between a raw `scrollLeft` and the distance from the start edge.
  * Both directions use the same formula, because each model is its own inverse.
+ * In RTL the value is mirrored (sign −1), in the reverse model around the scrollable maximum.
  * `max` is the scrollable distance (`scrollWidth - clientWidth`), used only by the reverse model
  */
 export function convertScrollLeft(
@@ -16,6 +17,7 @@ export function convertScrollLeft(
   model: RtlScrollModel,
   max: number,
 ): number {
-  if (!isRtl) return value;
-  return model === "negative" ? -value : max - value;
+  const sign = isRtl ? -1 : 1;
+  const offset = isRtl && model === "reverse" ? max : 0;
+  return sign * value + offset;
 }
