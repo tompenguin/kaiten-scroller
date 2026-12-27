@@ -5,10 +5,7 @@ import {
   type LoopView,
   reduceLoop,
 } from "./loop-state.ts";
-import {
-  convertScrollLeft,
-  type RtlScrollModel,
-} from "./scroll-left.ts";
+import { convertScrollLeft } from "./scroll-left.ts";
 
 export interface KaitenScrollerState {
   /** Number of items, or 0 when everything fits and there is nothing to scroll */
@@ -210,41 +207,12 @@ interface LoopDom {
   onClone: ((clone: HTMLElement, original: HTMLElement) => void) | undefined;
 }
 
-let rtlScrollModel: RtlScrollModel | undefined;
-
-/**
- * Detects how `scrollLeft` behaves in a right-to-left scroller, with a probe element.
- * Every scroller in the page follows the same model, so the result is kept.
- * The probe is removed in the same turn, before the browser can paint it
- */
-function detectRtlScrollModel(): RtlScrollModel {
-  if (rtlScrollModel) return rtlScrollModel;
-  const probe = document.createElement("div");
-  probe.style.cssText =
-    "direction: rtl; overflow: scroll; width: 100px; height: 100px";
-  probe.innerHTML = "<div style='width: 200px'></div>";
-  document.documentElement.append(probe);
-  // The reverse model starts at the maximum, the negative model at 0
-  rtlScrollModel = probe.scrollLeft > 0 ? "reverse" : "negative";
-  probe.remove();
-  return rtlScrollModel;
-}
-
 /**
  * Converts between a raw `scrollLeft` of this scroller and the distance from the start edge, in either direction.
- * In LTR the two are the same. The scrollable distance is read only in the reverse model, the only one that needs it
+ * In LTR the two are the same
  */
 function convertScroll(dom: LoopDom, value: number): number {
-  if (!dom.isRtl) return value;
-  const model = detectRtlScrollModel();
-  return convertScrollLeft(
-    value,
-    true,
-    model,
-    model === "reverse"
-      ? dom.scroller.scrollWidth - dom.scroller.clientWidth
-      : 0,
-  );
+  return convertScrollLeft(value, dom.isRtl);
 }
 
 /** Returns the original index of the leftmost visible item */
