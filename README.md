@@ -4,7 +4,7 @@
 
 A small, zero-dependency library for looping horizontal scroll.
 
-Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 1.6 kB minified and gzipped.
+Use it for carousels, card lists, and logo strips. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 1.9 kB minified and gzipped.
 
 [Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md)
 
@@ -69,13 +69,16 @@ document.querySelector("#next").onclick = () => kaiten.send(1);
 
 ## API
 
-### `createKaitenScroller({ scroller, list, onChange })`
+### `createKaitenScroller({ scroller, list, onChange, autoplay })`
 
 | Option | Description |
 |---|---|
 | `scroller` | The element that scrolls horizontally |
 | `list` | The element whose direct children are the items |
-| `onChange` | Called when the position changes (optional). May be called repeatedly with the same values |
+| `onChange` | Called once at the start, then whenever the values below change (optional) |
+| `autoplay` | Time each item stays before moving to the next one, in milliseconds (optional) |
+
+Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Provide a button that calls `pause()` so that people can stop it.
 
 `onChange` receives:
 
@@ -89,6 +92,8 @@ It returns:
 | Function | Description |
 |---|---|
 | `send(1)` / `send(-1)` | Scroll to the next / previous item |
+| `goTo(index)` | Scroll to the given item, the shorter way around |
+| `pause()` / `play()` | Pause / resume autoplay |
 | `destroy()` | Stop looping and restore the original order |
 
 ## Frameworks
@@ -105,10 +110,10 @@ In React, Preact, and Vue, change the component's `key` whenever the items chang
 
 ## Performance
 
-Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when `send` runs out of items on one side.
+Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when `send` or `goTo` runs out of items on one side.
 
-- **Light:** 1.6 kB, about 1/13 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
-- **Smooth:** no dropped frames at 60 fps and about 0.2 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.
+- **Light:** 1.9 kB, about 1/11 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
+- **Smooth:** no dropped frames at 60 fps and about 0.1 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.
 
 ## Browser support
 

@@ -1,36 +1,79 @@
 import { createKaitenScroller } from "../src/index.ts";
 
 const SUSHI_LIST = [
-  { name: "Tuna", neta: "#e5484d", line: "#ffb3ad", plate: "#c8353a" },
-  { name: "Salmon", neta: "#ff8f5a", line: "#ffd9c2", plate: "#2f6fb5" },
-  { name: "Egg", neta: "#ffcf4a", line: "#f0b429", plate: "#3c8f5a" },
-  { name: "Squid", neta: "#f4f1f4", line: "#d9d3dc", plate: "#c99a2e" },
-  { name: "Yellowtail", neta: "#f6c1b8", line: "#d9736b", plate: "#2f6fb5" },
-  { name: "Eel", neta: "#a8683a", line: "#6f3f1d", plate: "#2b2520" },
+  { name: "Tuna", neta: "#e5484d", line: "#ffb3ad", plate: "#c8353a", back: "#f7d9d3" },
+  { name: "Salmon", neta: "#ff8f5a", line: "#ffd9c2", plate: "#2f6fb5", back: "#d5e4f3" },
+  { name: "Egg", neta: "#ffcf4a", line: "#f0b429", plate: "#3c8f5a", back: "#d9ecdc" },
+  { name: "Squid", neta: "#f4f1f4", line: "#d9d3dc", plate: "#c99a2e", back: "#cfc4dd" },
+  { name: "Yellowtail", neta: "#f6c1b8", line: "#d9736b", plate: "#2f6fb5", back: "#cfe6ea" },
+  { name: "Eel", neta: "#a8683a", line: "#6f3f1d", plate: "#2b2520", back: "#ecdcc3" },
 ];
 
-const find = (id: string) => document.getElementById(id) as HTMLElement;
+type Sushi = (typeof SUSHI_LIST)[number];
 
-find("list").innerHTML = SUSHI_LIST.map(
-  ({ name, neta, line, plate }) => `
-    <li style="--plate: ${plate}">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="10" y="30" width="44" height="22" rx="10" fill="#fff6e5" stroke="#e3d3b8" stroke-width="2" />
-        <path d="M5 36C5 21 17 13 32 13s27 8 27 23c0 4-3 5-6 4-13-5-29-5-42 0-3 1-6 0-6-4Z" fill="${neta}" />
-        <path d="m17 19-5 13M29 14l-4 17M41 15l-2 16M51 20l1 12" fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round" />
-      </svg>
-      <span>${name}</span>
-    </li>`,
-).join("");
+const find = <T extends HTMLElement>(selector: string) =>
+  document.querySelector<T>(selector) as T;
 
-const kaiten = createKaitenScroller({
-  scroller: find("scroller"),
-  list: find("list"),
-  onChange: ({ count, current }) => {
-    find("control").hidden = count === 0;
-    find("current").textContent = SUSHI_LIST[current]?.name ?? "";
-  },
-});
+const drawSushi = ({ neta, line }: Sushi) => `
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="10" y="30" width="44" height="22" rx="10" fill="#fff6e5" stroke="#e3d3b8" stroke-width="2" />
+    <path d="M5 36C5 21 17 13 32 13s27 8 27 23c0 4-3 5-6 4-13-5-29-5-42 0-3 1-6 0-6-4Z" fill="${neta}" />
+    <path d="m17 19-5 13M29 14l-4 17M41 15l-2 16M51 20l1 12" fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round" />
+  </svg>`;
 
-find("prev").addEventListener("click", () => kaiten.send(-1));
-find("next").addEventListener("click", () => kaiten.send(1));
+function startHero() {
+  find("#hero ul").innerHTML = SUSHI_LIST.map(
+    (sushi) =>
+      `<li style="background: ${sushi.back}">${drawSushi(sushi)}<h2>${sushi.name}</h2></li>`,
+  ).join("");
+  find("#hero .dots").innerHTML = SUSHI_LIST.map(
+    ({ name }) => `<button type="button" aria-label="${name}"></button>`,
+  ).join("");
+  const dotList = document.querySelectorAll<HTMLElement>("#hero .dots button");
+
+  const kaiten = createKaitenScroller({
+    scroller: find("#hero .scroller"),
+    list: find("#hero ul"),
+    autoplay: 4000,
+    onChange: ({ current }) => {
+      for (const [index, dot] of dotList.entries())
+        dot.ariaCurrent = `${index === current}`;
+    },
+  });
+
+  find("#hero .prev").addEventListener("click", () => kaiten.send(-1));
+  find("#hero .next").addEventListener("click", () => kaiten.send(1));
+  for (const [index, dot] of dotList.entries())
+    dot.addEventListener("click", () => kaiten.goTo(index));
+
+  let isPlaying = true;
+  const toggle = find("#hero .toggle");
+  toggle.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    if (isPlaying) kaiten.play();
+    else kaiten.pause();
+    toggle.textContent = isPlaying ? "Pause" : "Play";
+  });
+}
+
+function startLane() {
+  find("#lane ul").innerHTML = SUSHI_LIST.map(
+    (sushi) =>
+      `<li style="--plate: ${sushi.plate}">${drawSushi(sushi)}<span>${sushi.name}</span></li>`,
+  ).join("");
+
+  const kaiten = createKaitenScroller({
+    scroller: find("#lane .scroller"),
+    list: find("#lane ul"),
+    onChange: ({ count, current }) => {
+      find("#lane .control").hidden = count === 0;
+      find("#lane output").textContent = SUSHI_LIST[current]?.name ?? "";
+    },
+  });
+
+  find("#lane .prev").addEventListener("click", () => kaiten.send(-1));
+  find("#lane .next").addEventListener("click", () => kaiten.send(1));
+}
+
+startHero();
+startLane();

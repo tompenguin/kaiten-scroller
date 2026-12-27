@@ -29,7 +29,9 @@ export function planLoop({
   if (step <= 0 || (count - 1) * step + itemWidth <= width + TOLERANCE)
     return undefined;
   const visible = Math.ceil((width - TOLERANCE) / step);
-  const setCount = Math.ceil((visible + SPARE * 2) / count);
+  // Half of the items must fit on one side, so that any item can be reached in one go
+  const spare = Math.max(SPARE * 2, Math.ceil(count / 2) + 1);
+  const setCount = Math.ceil((visible + spare) / count);
   return { visible, total: count * setCount };
 }
 

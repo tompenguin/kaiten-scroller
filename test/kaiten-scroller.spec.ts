@@ -130,6 +130,20 @@ it("resumes a send that was interrupted midway", async ({ page }) => {
   }
 });
 
+it("calls onChange only when the values change", async ({ page }) => {
+  await openLoop(page, 6, 430);
+  await page.evaluate(() => {
+    const output = document.querySelector("output") as HTMLElement;
+    new MutationObserver((list) => {
+      output.dataset.count = `${Number(output.dataset.count ?? 0) + list.length}`;
+    }).observe(output, { childList: true });
+  });
+  await page.click("#next");
+  await expect(page.locator("output")).toHaveText("1/6");
+  await page.waitForTimeout(500);
+  await expect(page.locator("output")).toHaveAttribute("data-count", "1");
+});
+
 it("loops even with few items", async ({ page }) => {
   await openLoop(page, 2, 150);
   for (const visible of [

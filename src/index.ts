@@ -16,6 +16,12 @@ export interface KaitenScrollerState {
 export interface KaitenScroller {
   /** Scrolls to the next (1) or previous (-1) item */
   send: (direction: 1 | -1) => void;
+  /** Scrolls to the item at `index` in the original order, the shorter way around */
+  goTo: (index: number) => void;
+  /** Resumes autoplay */
+  play: () => void;
+  /** Pauses autoplay until `play` is called */
+  pause: () => void;
   /** Stops looping and restores the original order */
   destroy: () => void;
 }
@@ -28,8 +34,6 @@ const EVENT_MAP: Record<string, LoopEvent> = {
   touchstart: { type: "touch" },
   touchend: { type: "release" },
   touchcancel: { type: "release" },
-  wheel: { type: "wheel" },
-  scroll: { type: "scroll" },
 };
 
 /**
@@ -45,11 +49,17 @@ export function createKaitenScroller({
   scroller,
   list,
   onChange,
+  autoplay,
 }: {
   scroller: HTMLElement;
   list: HTMLElement;
-  /** Called when the item count or the leftmost item may have changed */
+  /** Called once at the start, then whenever the item count or the leftmost item changes */
   onChange?: (state: KaitenScrollerState) => void;
+  /**
+   * Time each item stays before moving to the next one (ms). Does not move by itself when omitted.
+   * Waits while hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred
+   */
+  autoplay?: number;
 }): KaitenScroller {
   const originalList = [...list.children] as HTMLElement[];
   const originalInertList = originalList.map((item) => item.inert);
@@ -60,16 +70,25 @@ export function createKaitenScroller({
     indexMap: new Map(originalList.map((item, index) => [item, index])),
   };
   let state = INITIAL_LOOP_STATE;
+  let step = 0;
+  let reported: KaitenScrollerState | undefined;
+
+  /** Runs on every scroll event, so it reads nothing but the position */
+  const report = () => {
+    const count = state.plan ? originalList.length : 0;
+    const current = findCurrent(dom, step);
+    if (reported?.count === count && reported.current === current) return;
+    reported = { count, current };
+    onChange?.(reported);
+  };
 
   const dispatch = (event: LoopEvent) => {
     const view = readView(dom);
     const next = reduceLoop(state, event, view);
     state = next.state;
-    runCommand(dom, next.command, view.step);
-    onChange?.({
-      count: state.plan ? originalList.length : 0,
-      current: readView(dom).current,
-    });
+    step = view.step;
+    runCommand(dom, next.command, step);
+    report();
   };
 
   const controller = new AbortController();
@@ -80,8 +99,36 @@ export function createKaitenScroller({
     signal,
   );
   const options = { passive: true, signal };
+
+  const move = (event: LoopEvent) => {
+    dispatch(event);
+    // Put off rearranging, which would cancel the scroll that has just started
+    settleLater();
+  };
+
+  let isPaused = false;
+  const advance = () => {
+    if (!isPaused && !state.isTouching && !isBusy(scroller))
+      move({ type: "send", offset: 1 });
+    advanceLater();
+  };
+  const advanceLater = autoplay
+    ? debounce(advance, autoplay, signal)
+    : () => {};
+  for (const type of ["scroll", "touchend", "focusout", "mouseleave"])
+    scroller.addEventListener(type, advanceLater, options);
+  advanceLater();
+
   for (const [type, event] of Object.entries(EVENT_MAP))
     scroller.addEventListener(type, () => dispatch(event), options);
+  scroller.addEventListener("scroll", report, options);
+  scroller.addEventListener(
+    "wheel",
+    () => {
+      if (state.target !== undefined) dispatch({ type: "wheel" });
+    },
+    options,
+  );
   for (const type of ["scroll", "touchend", "touchcancel", "focusout"])
     scroller.addEventListener(type, settleLater, options);
 
@@ -89,10 +136,14 @@ export function createKaitenScroller({
   observer.observe(scroller);
 
   return {
-    send: (direction) => {
-      dispatch({ type: "send", direction });
-      // Put off rearranging, which would cancel the scroll that has just started
-      settleLater();
+    send: (direction) => move({ type: "send", offset: direction }),
+    goTo: (index) => move({ type: "go", index }),
+    play: () => {
+      isPaused = false;
+      advanceLater();
+    },
+    pause: () => {
+      isPaused = true;
     },
     destroy: () => {
       controller.abort();
@@ -102,6 +153,16 @@ export function createKaitenScroller({
         item.inert = originalInertList[index] ?? false;
     },
   };
+}
+
+/** Whether autoplay should wait. Touch screens keep `:hover` after a tap, so it counts only with a pointer */
+function isBusy(scroller: HTMLElement) {
+  return (
+    document.hidden ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !!scroller.querySelector(":focus-visible") ||
+    (matchMedia("(hover: hover)").matches && scroller.matches(":hover"))
+  );
 }
 
 /** Elements of the looping list */
@@ -114,22 +175,23 @@ interface LoopDom {
   indexMap: Map<Element, number>;
 }
 
+/** Returns the original index of the leftmost visible item */
+function findCurrent({ scroller, list, indexMap }: LoopDom, step: number) {
+  const position = step > 0 ? scroller.scrollLeft / step : 0;
+  const item = list.children[Math.round(position)];
+  return (item && indexMap.get(item)) ?? 0;
+}
+
 /** Reads what is on screen now */
-function readView({
-  scroller,
-  list,
-  originalList,
-  indexMap,
-}: LoopDom): LoopView {
-  const itemList = [...list.children] as HTMLElement[];
-  const [first, second] = itemList;
+function readView(dom: LoopDom): LoopView {
+  const { scroller, list, originalList } = dom;
+  const [first, second] = list.children as HTMLCollectionOf<HTMLElement>;
   const step = first && second ? second.offsetLeft - first.offsetLeft : 0;
   const position = step > 0 ? scroller.scrollLeft / step : 0;
-  const left = itemList[Math.round(position)];
   const { paddingLeft, paddingRight } = getComputedStyle(scroller);
   return {
     position,
-    current: (left && indexMap.get(left)) ?? 0,
+    current: findCurrent(dom, step),
     count: originalList.length,
     itemWidth: first?.offsetWidth ?? 0,
     step,

@@ -12,7 +12,7 @@ const view: LoopView = {
   isFocused: false,
 };
 const ready = reduceLoop(INITIAL_LOOP_STATE, { type: "settle" }, view).state;
-const next = { type: "send", direction: 1 } as const;
+const next = { type: "send", offset: 1 } as const;
 
 describe("arranging", () => {
   it("places spares on both sides and starts from the first item", () => {
@@ -113,13 +113,45 @@ describe("sending", () => {
   it("moves items before scrolling when the spares run out", () => {
     expect(
       reduceLoop(ready, next, { ...view, position: 20 }).command,
-    ).toEqual({ shift: 10, jump: 10, scroll: 11 });
+    ).toEqual({ shift: 11, jump: 9, scroll: 10 });
     expect(
       reduceLoop(
         ready,
-        { type: "send", direction: -1 },
+        { type: "send", offset: -1 },
         { ...view, position: 0 },
       ).command,
-    ).toEqual({ shift: -10, jump: 10, scroll: 9 });
+    ).toEqual({ shift: -11, jump: 11, scroll: 10 });
+  });
+});
+
+describe("going to an item", () => {
+  const go = (index: number) => ({ type: "go", index }) as const;
+  const now = { ...view, position: 10, current: 0 };
+
+  it("takes the shorter way", () => {
+    expect(reduceLoop(ready, go(2), now).command).toEqual({ scroll: 12 });
+    expect(reduceLoop(ready, go(5), now).command).toEqual({ scroll: 9 });
+  });
+
+  it("does nothing when already there", () => {
+    expect(reduceLoop(ready, go(0), now).command).toEqual({});
+  });
+
+  it("counts from where the list is heading while scrolling", () => {
+    const sent = reduceLoop(ready, next, now).state;
+    expect(
+      reduceLoop(sent, go(3), { ...now, position: 10.3 }).command,
+    ).toEqual({ scroll: 13 });
+  });
+
+  it("reaches the farthest item in a long list", () => {
+    const long = { ...view, count: 50, width: 8500 };
+    const state = reduceLoop(INITIAL_LOOP_STATE, { type: "settle" }, long).state;
+    const { command } = reduceLoop(state, go(25), { ...long, position: 35 });
+    const last = (state.plan?.total ?? 0) - (state.plan?.visible ?? 0);
+    const from = 35 - (command.shift ?? 0);
+    expect(command.scroll).toBe(from + 25);
+    expect(command.scroll).toBeLessThanOrEqual(last);
+    expect(from).toBeGreaterThanOrEqual(0);
   });
 });

@@ -8,16 +8,32 @@
     <link rel="stylesheet" href="./demo.css" />
   </head>
   <body>
+    <section id="hero" aria-label="Carousel">
+      <div class="scroller">
+        <ul></ul>
+      </div>
+      <button class="prev" type="button" aria-label="Previous">←</button>
+      <button class="next" type="button" aria-label="Next">→</button>
+      <div class="control">
+        <div class="dots"></div>
+        <button class="toggle" type="button">Pause</button>
+      </div>
+    </section>
+
     <h1><img src="../assets/icon.svg" alt="" />kaiten-scroller</h1>
     <p>A small, zero-dependency library for looping horizontal scroll</p>
-    <div id="scroller">
-      <ul id="list"></ul>
-    </div>
-    <div id="control">
-      <button id="prev" type="button" aria-label="Previous">←</button>
-      <output id="current"></output>
-      <button id="next" type="button" aria-label="Next">→</button>
-    </div>
+    <p><a href="https://github.com/tompenguin/kaiten-scroller">GitHub</a></p>
+
+    <section id="lane" aria-label="List">
+      <div class="scroller">
+        <ul></ul>
+      </div>
+      <div class="control">
+        <button class="prev" type="button" aria-label="Previous">←</button>
+        <output></output>
+        <button class="next" type="button" aria-label="Next">→</button>
+      </div>
+    </section>
     <script type="module" src="./demo.ts"></script>
   </body>
 </html>

@@ -27,11 +27,11 @@ export interface LoopView {
 }
 
 export type LoopEvent =
-  | { type: "send"; direction: 1 | -1 }
+  | { type: "send"; offset: number }
+  | { type: "go"; index: number }
   | { type: "touch" }
   | { type: "release" }
   | { type: "wheel" }
-  | { type: "scroll" }
   | { type: "settle" };
 
 /** What to do to the page, applied from top to bottom */
@@ -66,10 +66,10 @@ export function reduceLoop(
       return { state: { ...state, isTouching: false }, command: {} };
     case "wheel":
       return { state: { ...state, target: undefined }, command: {} };
-    case "scroll":
-      return { state, command: {} };
     case "send":
-      return send(state, event.direction, view);
+      return send(state, event.offset, view);
+    case "go":
+      return send(state, findOffset(state, event.index, view), view);
     case "settle":
       // Keep the order while an item has focus, so that focus is not lost and Tab can leave the list
       if (state.isTouching || view.isFocused) return { state, command: {} };
@@ -79,18 +79,30 @@ export function reduceLoop(
   }
 }
 
-function send(state: LoopState, direction: 1 | -1, { position }: LoopView) {
+/** Returns the shorter way to the item at `index`, counted from where the list is heading */
+function findOffset(
+  { target }: LoopState,
+  index: number,
+  { position, current, count }: LoopView,
+) {
+  const goal = Math.round(position);
+  const distance = index - current - ((target ?? goal) - goal);
+  const offset = ((distance % count) + count) % count;
+  return offset > count / 2 ? offset - count : offset;
+}
+
+function send(state: LoopState, offset: number, { position }: LoopView) {
   const { plan } = state;
-  if (!plan) return { state, command: {} };
+  if (!plan || offset === 0) return { state, command: {} };
 
   const last = plan.total - plan.visible;
   const from = state.target ?? Math.round(position);
-  const target = from + direction;
+  const target = from + offset;
   if (target >= 0 && target <= last)
     return { state: { ...state, target }, command: { scroll: target } };
 
   // Moving items interrupts scrolling, so do it only when the spares run out
-  const shift = countLoopShift(plan, position, from);
+  const shift = countLoopShift(plan, position, target);
   const shifted = Math.min(Math.max(target - shift, 0), last);
   return {
     state: { ...state, target: shifted },
