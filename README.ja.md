@@ -4,7 +4,7 @@
 
 横スクロールをループさせる、依存のない小さなライブラリ
 
-ヘッドレスなので、見た目は自分の HTML と CSS で決められます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 1.6 kB（圧縮 + gzip）です。
+ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 1.6 kB（圧縮 + gzip）です。
 
 [デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md)
 

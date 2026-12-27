@@ -4,7 +4,7 @@
 
 A small, zero-dependency library for looping horizontal scroll.
 
-Headless: bring your own markup and styles. Works with plain JavaScript, React, Preact, Vue, and Astro. 1.6 kB minified and gzipped.
+Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 1.6 kB minified and gzipped.
 
 [Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md)
 
