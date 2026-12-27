@@ -2,19 +2,21 @@
 
 # kaiten-scroller
 
+🍣・🍤・🍙・🍵・🍣・🍤・🍙・🍵・…
+
 A small, zero-dependency library for looping horizontal scroll.
 
 Use it for carousels, card lists, and logo strips. Headless: bring your own markup and styles. Swipes natively on phones. Works with plain JavaScript, React, Preact, Vue, and Astro. 2.1 kB minified and gzipped.
 
 [Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md) ・ [简体中文](README.zh.md)
 
-## Install
+## 🥢 Install
 
 ```sh
 npm install kaiten-scroller
 ```
 
-## Usage
+## 🍣 Usage
 
 ```html
 <div id="scroller">
@@ -67,7 +69,7 @@ document.querySelector("#prev").onclick = () => kaitenSushi.prev();
 document.querySelector("#next").onclick = () => kaitenSushi.next();
 ```
 
-## API
+## 🍱 API
 
 ### Options
 
@@ -108,7 +110,7 @@ It returns an object with these methods:
 
 ### Sushi aliases
 
-Kaiten means "rotating", as in conveyor-belt sushi, so most of the API has a playful alias that does exactly the same thing:
+Kaiten means "rotating", as in conveyor-belt sushi 🍣 — so most of the API comes with a playful sushi alias that does exactly the same thing. Take whichever plate you like:
 
 | Alias | Same as |
 |---|---|
@@ -123,7 +125,7 @@ Kaiten means "rotating", as in conveyor-belt sushi, so most of the API has a pla
 
 When an option and its alias are both given, the plain name wins.
 
-## Frameworks
+## 🍤 Frameworks
 
 | | Example |
 |---|---|
@@ -135,14 +137,14 @@ When an option and its alias are both given, the plain name wins.
 
 In React, Preact, and Vue, change the component's `key` whenever the items change so that it is recreated.
 
-## Performance
+## 🐟 Performance
 
 Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when there are no more items on the side being scrolled to.
 
 - **Light:** 2.1 kB, about 1/10 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
 - **Smooth:** no dropped frames at 60 fps and about 0.1 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.
 
-## Compared with Swiper
+## 🍥 Compared with Swiper
 
 kaiten-scroller covers one case: items of the same width, scrolling sideways, in a loop. Scrolling itself is left to the browser, with scroll snap, so there is no JavaScript animation loop.
 
@@ -189,3 +191,5 @@ pnpm test:browser
 ## License
 
 [MIT](LICENSE)
+
+<sub>🍵 Gochisosama deshita — thanks for the meal.</sub>

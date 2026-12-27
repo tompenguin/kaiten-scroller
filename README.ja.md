@@ -2,19 +2,21 @@
 
 # kaiten-scroller
 
+🍣・🍤・🍙・🍵・🍣・🍤・🍙・🍵・…
+
 横スクロールをループさせる、依存のない小さなライブラリ
 
 カルーセル、カードの一覧、ロゴの帯などに使えます。ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 2.1 kB（圧縮 + gzip）です。
 
 [デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md) ・ [简体中文](README.zh.md)
 
-## インストール
+## 🥢 インストール
 
 ```sh
 npm install kaiten-scroller
 ```
 
-## 使い方
+## 🍣 使い方
 
 ```html
 <div id="scroller">
@@ -67,7 +69,7 @@ document.querySelector("#prev").onclick = () => kaitenSushi.prev();
 document.querySelector("#next").onclick = () => kaitenSushi.next();
 ```
 
-## API
+## 🍱 API
 
 ### オプション
 
@@ -108,7 +110,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 ### 回転寿司エイリアス
 
-「回転」にちなんで、API のほとんどに回転寿司の別名が付いています。動作は本家とまったく同じです。
+「回転」にちなんで、API のほとんどに回転寿司の別名が付いています 🍣 動作は本家とまったく同じですので、どうぞお好みの皿をお取りください。
 
 | 別名 | 本家 |
 |---|---|
@@ -123,7 +125,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 引数と別名の両方が指定されたときは、本家のほうが優先されます。
 
-## フレームワーク
+## 🍤 フレームワーク
 
 | | サンプル |
 |---|---|
@@ -135,14 +137,14 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 React・Preact・Vue で項目を変えるときは、`key` も変えてコンポーネントごと作り直してください。
 
-## パフォーマンス
+## 🐟 パフォーマンス
 
 スクロールとその動きはブラウザに任せ、JavaScript ではアニメーションさせません。項目を移すのは、スクロールが止まった後か、送る先の項目が足りなくなったときだけです。
 
 - **軽い**：2.1 kB で、Swiper 14.5.0 の本体（20.7 kB）の約 10 分の 1 です。どちらも JavaScript だけを圧縮 + gzip した大きさです。
 - **なめらか**：60 fps でコマ落ちがなく、スクロールイベント 1 回あたりの処理は約 0.1 ms です。Mac のデスクトップ版 Chrome で、6 項目と 50 項目のときに測りました。
 
-## Swiper との違い
+## 🍥 Swiper との違い
 
 kaiten-scroller が引き受けるのは、幅のそろった項目を横に流してループさせる使い方だけです。スクロールそのものはブラウザと scroll-snap の仕事なので、JavaScript でアニメーションを回すようなことはしません。
 
@@ -189,3 +191,5 @@ pnpm test:browser
 ## ライセンス
 
 [MIT](LICENSE)
+
+<sub>🍵 ごちそうさまでした</sub>
