@@ -28,7 +28,7 @@ export interface KaitenScroller {
   play: () => void;
   /** Pauses autoplay until `play` is called */
   pause: () => void;
-  /** Stops looping and restores the original order */
+  /** Stops looping and restores the original order, keeping the showing item in place */
   destroy: () => void;
 }
 
@@ -159,9 +159,16 @@ export function createKaitenScroller({
     destroy: () => {
       controller.abort();
       observer.disconnect();
+      const current = state.plan ? findCurrent(dom, step) : 0;
       list.replaceChildren(...originalList);
       for (const [index, item] of originalList.entries())
         item.inert = originalInertList[index] ?? false;
+      // The restored list is shorter, so scroll back to where the showing item sits in it
+      if (state.plan)
+        scroller.scrollTo({
+          left: convertScroll(dom, current * step),
+          behavior: "instant",
+        });
     },
   };
 }
