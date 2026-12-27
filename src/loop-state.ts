@@ -30,6 +30,7 @@ export type LoopEvent =
   | { type: "send"; direction: 1 | -1 }
   | { type: "touch" }
   | { type: "release" }
+  | { type: "wheel" }
   | { type: "scroll" }
   | { type: "settle" };
 
@@ -63,6 +64,8 @@ export function reduceLoop(
       };
     case "release":
       return { state: { ...state, isTouching: false }, command: {} };
+    case "wheel":
+      return { state: { ...state, target: undefined }, command: {} };
     case "scroll":
       return { state, command: {} };
     case "send":
@@ -101,6 +104,10 @@ function settle(state: LoopState, { position, count }: LoopView) {
   if (!plan) return { state, command: { shown: { from: 0, to: count } } };
 
   const goal = Math.round(position);
+  // The browser may stop a scroll midway, so scroll again until it arrives
+  if (state.target !== undefined && state.target !== goal)
+    return { state, command: { scroll: state.target } };
+
   const shift = countLoopShift(plan, position, goal);
   const from = goal - shift;
   return {

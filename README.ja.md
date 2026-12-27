@@ -2,9 +2,9 @@
 
 # kaiten-scroller
 
-横スクロールをループさせる小さなライブラリ
+横スクロールをループさせる、依存のない小さなライブラリ
 
-依存パッケージなし。
+素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 1.6 kB（圧縮 + gzip）です。
 
 [デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md)
 
@@ -92,8 +92,6 @@ document.querySelector("#next").onclick = () => kaiten.send(1);
 | `destroy()` | ループをやめ、もとの並びに戻す |
 
 ## フレームワーク
-
-素の JavaScript のほか、React・Preact・Vue・Astro で使えます。
 
 | | サンプル |
 |---|---|

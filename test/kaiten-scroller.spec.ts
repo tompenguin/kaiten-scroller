@@ -111,6 +111,25 @@ it("does not lose a send made just before the items are rearranged", async ({
   }
 });
 
+it("resumes a send that was interrupted midway", async ({ page }) => {
+  await openLoop(page, 6, 430);
+  for (let i = 1; i <= 3; i++) {
+    await page.evaluate(async () => {
+      const find = (selector: string) =>
+        document.querySelector(selector) as HTMLElement;
+      const scroller = find("#scroller");
+      find("#next").click();
+      await new Promise((resolve) =>
+        scroller.addEventListener("scroll", resolve, { once: true }),
+      );
+      scroller.scrollTo({ left: scroller.scrollLeft, behavior: "instant" });
+    });
+    await expect
+      .poll(() => listVisible(page))
+      .toEqual([0, 1, 2, 3].map((n) => (n + i) % 6));
+  }
+});
+
 it("loops even with few items", async ({ page }) => {
   await openLoop(page, 2, 150);
   for (const visible of [

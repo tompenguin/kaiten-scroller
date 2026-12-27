@@ -2,9 +2,9 @@
 
 # kaiten-scroller
 
-A small library for looping horizontal scroll.
+A small, zero-dependency library for looping horizontal scroll.
 
-Zero dependencies.
+Works with plain JavaScript, React, Preact, Vue, and Astro. 1.6 kB minified and gzipped.
 
 [Demo](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [日本語](README.ja.md)
 
@@ -92,8 +92,6 @@ It returns:
 | `destroy()` | Stop looping and restore the original order |
 
 ## Frameworks
-
-Works with plain JavaScript, React, Preact, Vue, and Astro.
 
 | | Example |
 |---|---|

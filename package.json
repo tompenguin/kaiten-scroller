@@ -1,7 +1,7 @@
 {
   "name": "kaiten-scroller",
   "version": "0.1.0",
-  "description": "A small library for looping horizontal scroll.",
+  "description": "A small, zero-dependency library for looping horizontal scroll.",
   "keywords": [
     "carousel",
     "infinite",
@@ -27,11 +27,12 @@
     }
   },
   "files": [
-    "dist"
+    "dist/index.js",
+    "dist/index.d.ts"
   ],
   "scripts": {
     "dev": "vite --open /demo/",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "vite build -c vite.build.config.ts && tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
     "test:browser": "playwright test",

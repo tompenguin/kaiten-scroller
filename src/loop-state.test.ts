@@ -64,6 +64,18 @@ describe("settling", () => {
     ).toEqual({ shift: 3, jump: 10, shown: { from: 10, to: 14 } });
   });
 
+  it("scrolls again when stopped before the target, unless the user scrolled", () => {
+    const sent = reduceLoop(ready, next, { ...view, position: 10 }).state;
+    const stopped = { ...view, position: 10.3 };
+    expect(reduceLoop(sent, { type: "settle" }, stopped).command).toEqual({
+      scroll: 11,
+    });
+    const wheeled = reduceLoop(sent, { type: "wheel" }, stopped).state;
+    expect(reduceLoop(wheeled, { type: "settle" }, stopped).command).toEqual({
+      shown: { from: 10, to: 14 },
+    });
+  });
+
   it("does nothing while touched or while an item has focus", () => {
     const touching = reduceLoop(ready, { type: "touch" }, view).state;
     const moved = { ...view, position: 13, width: 343 };

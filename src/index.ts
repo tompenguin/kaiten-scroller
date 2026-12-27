@@ -28,6 +28,7 @@ const EVENT_MAP: Record<string, LoopEvent> = {
   touchstart: { type: "touch" },
   touchend: { type: "release" },
   touchcancel: { type: "release" },
+  wheel: { type: "wheel" },
   scroll: { type: "scroll" },
 };
 
