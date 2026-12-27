@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kaiten-scroller</title>
+    <link rel="icon" href="../assets/icon.svg" />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <h1><img src="../assets/icon.svg" alt="" />kaiten-scroller</h1>
+    <p>横スクロールをループさせる小さなライブラリ</p>
+    <div id="scroller">
+      <ul id="list"></ul>
+    </div>
+    <div id="control">
+      <button id="prev" type="button" aria-label="前へ">←</button>
+      <output id="current"></output>
+      <button id="next" type="button" aria-label="次へ">→</button>
+    </div>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

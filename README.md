@@ -1,0 +1,110 @@
+<img src="assets/icon.svg" width="96" alt="" />
+
+# kaiten-scroller
+
+横スクロールをループさせる小さなライブラリ
+
+## インストール
+
+```sh
+npm install kaiten-scroller
+```
+
+## 使い方
+
+```html
+<div id="scroller">
+  <ul>
+    <li>まぐろ</li>
+    <li>サーモン</li>
+    <li>たまご</li>
+  </ul>
+</div>
+<button id="prev">前へ</button>
+<button id="next">次へ</button>
+```
+
+```css
+#scroller {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+
+#scroller ul {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#scroller li {
+  flex: 0 0 260px;
+  scroll-snap-align: start;
+}
+```
+
+```js
+import { createKaitenScroller } from "kaiten-scroller";
+
+const scroller = document.querySelector("#scroller");
+
+const kaiten = createKaitenScroller({
+  scroller,
+  list: scroller.querySelector("ul"),
+  onChange: ({ count, current }) => {
+    console.log(`${current + 1} / ${count}`);
+  },
+});
+
+document.querySelector("#prev").onclick = () => kaiten.send(-1);
+document.querySelector("#next").onclick = () => kaiten.send(1);
+```
+
+## API
+
+### `createKaitenScroller({ scroller, list, onChange })`
+
+| 引数 | 内容 |
+|---|---|
+| `scroller` | 横スクロールする要素 |
+| `list` | 項目を直接の子に持つ要素 |
+| `onChange` | 位置が変わったときに呼ばれる関数（省略可）。同じ値で続けて呼ばれることがある |
+
+`onChange` は次の値を受け取ります。
+
+| 値 | 内容 |
+|---|---|
+| `count` | 項目の数。すべて収まっていてスクロールが要らないときは `0` |
+| `current` | 左端に見えている項目の番号（`0` から） |
+
+戻り値には次の関数があります。
+
+| 関数 | 内容 |
+|---|---|
+| `send(1)` / `send(-1)` | 1 つ次／前の項目へ送る |
+| `destroy()` | ループをやめ、もとの並びに戻す |
+
+## 制限
+
+- 横方向だけに対応しています。
+- 項目は 2 つ以上並べ、幅と間隔をそろえてください。
+- 動かしているあいだは、項目を増減したり並べ替えたりしないでください。変えるときは `destroy()` してから作り直します。
+- 項目が足りないときは写しを足します。項目の中の要素に付けたイベントは写しでは動かないので、`list` にまとめて付けてください。
+- 項目の中では `id` を使わないでください。写しと重複します。
+
+## 開発
+
+```sh
+pnpm install
+pnpm dev
+pnpm test
+pnpm exec playwright install
+pnpm test:browser
+```
+
+## ライセンス
+
+[MIT](LICENSE)

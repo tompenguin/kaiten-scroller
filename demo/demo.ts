@@ -1,0 +1,36 @@
+import { createKaitenScroller } from "../src/index.ts";
+
+const SUSHI_LIST = [
+  { name: "まぐろ", neta: "#e5484d", line: "#ffb3ad", plate: "#c8353a" },
+  { name: "サーモン", neta: "#ff8f5a", line: "#ffd9c2", plate: "#2f6fb5" },
+  { name: "たまご", neta: "#ffcf4a", line: "#f0b429", plate: "#3c8f5a" },
+  { name: "いか", neta: "#f4f1f4", line: "#d9d3dc", plate: "#c99a2e" },
+  { name: "はまち", neta: "#f6c1b8", line: "#d9736b", plate: "#2f6fb5" },
+  { name: "あなご", neta: "#a8683a", line: "#6f3f1d", plate: "#2b2520" },
+];
+
+const find = (id: string) => document.getElementById(id) as HTMLElement;
+
+find("list").innerHTML = SUSHI_LIST.map(
+  ({ name, neta, line, plate }) => `
+    <li style="--plate: ${plate}">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="10" y="30" width="44" height="22" rx="10" fill="#fff6e5" stroke="#e3d3b8" stroke-width="2" />
+        <path d="M5 36C5 21 17 13 32 13s27 8 27 23c0 4-3 5-6 4-13-5-29-5-42 0-3 1-6 0-6-4Z" fill="${neta}" />
+        <path d="m17 19-5 13M29 14l-4 17M41 15l-2 16M51 20l1 12" fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <span>${name}</span>
+    </li>`,
+).join("");
+
+const kaiten = createKaitenScroller({
+  scroller: find("scroller"),
+  list: find("list"),
+  onChange: ({ count, current }) => {
+    find("control").hidden = count === 0;
+    find("current").textContent = SUSHI_LIST[current]?.name ?? "";
+  },
+});
+
+find("prev").addEventListener("click", () => kaiten.send(-1));
+find("next").addEventListener("click", () => kaiten.send(1));

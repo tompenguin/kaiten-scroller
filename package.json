@@ -1,0 +1,34 @@
+{
+  "name": "kaiten-scroller",
+  "version": "0.1.0",
+  "description": "A small library for looping horizontal scroll.",
+  "keywords": ["carousel", "infinite", "loop", "scroll", "scroll-snap", "slider"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tompenguin/kaiten-scroller.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "dev": "vite --open /demo/",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
