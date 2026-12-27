@@ -1,0 +1,46 @@
+<div class="scroller">
+  <ul>
+    <li>Tuna</li>
+    <li>Salmon</li>
+    <li>Egg</li>
+    <li>Squid</li>
+    <li>Yellowtail</li>
+    <li>Eel</li>
+  </ul>
+</div>
+<button id="prev">Previous</button>
+<button id="next">Next</button>
+
+<style>
+  .scroller {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+  .scroller ul {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .scroller li {
+    flex: 0 0 176px;
+    scroll-snap-align: start;
+  }
+</style>
+
+<script type="module">
+  import { createKaitenScroller } from "kaiten-scroller";
+
+  const scroller = document.querySelector(".scroller");
+
+  const kaiten = createKaitenScroller({
+    scroller,
+    list: scroller.querySelector("ul"),
+  });
+
+  document.querySelector("#prev").onclick = () => kaiten.send(-1);
+  document.querySelector("#next").onclick = () => kaiten.send(1);
+</script>

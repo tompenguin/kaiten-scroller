@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test as it, type Page } from "@playwright/test";
 
 const current = (page: Page) =>
@@ -56,3 +57,24 @@ it("does not move by itself when reduced motion is preferred", async ({
   await page.clock.runFor(10000);
   await expect(current(page)).toHaveAccessibleName("Tuna");
 });
+
+for (const name of ["carousel", "list"]) {
+  it(`runs the ${name} code shown on the page`, async ({ page }) => {
+    const code = await readFile(`demo/code-${name}.txt`, "utf8");
+    await expect(page.locator(`#code-${name}`)).toHaveText(code);
+
+    await page.route("**/shown-code", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><body style="width: 430px">${code.replace('"kaiten-scroller"', '"/src/index.ts"')}`,
+      }),
+    );
+    await page.goto("/shown-code");
+    const first = page.locator("li:not([inert])").first();
+    await expect(page.locator("li[inert]").first()).toBeAttached();
+    await expect(first).toHaveText("Tuna");
+    await page.locator("#next").click();
+    await page.clock.runFor(1000);
+    await expect(first).toHaveText("Salmon");
+  });
+}

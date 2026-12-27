@@ -1,0 +1,57 @@
+<div class="scroller">
+  <ul>
+    <li>Tuna</li>
+    <li>Salmon</li>
+    <li>Egg</li>
+  </ul>
+</div>
+<button id="prev">Previous</button>
+<button id="next">Next</button>
+<button class="dot">1</button>
+<button class="dot">2</button>
+<button class="dot">3</button>
+<button id="pause">Pause</button>
+
+<style>
+  .scroller {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+  .scroller ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .scroller li {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+</style>
+
+<script type="module">
+  import { createKaitenScroller } from "kaiten-scroller";
+
+  const scroller = document.querySelector(".scroller");
+  const dots = document.querySelectorAll(".dot");
+
+  const kaiten = createKaitenScroller({
+    scroller,
+    list: scroller.querySelector("ul"),
+    autoplay: 4000,
+    onChange: ({ current }) => {
+      dots.forEach((dot, i) => {
+        dot.ariaCurrent = `${i === current}`;
+      });
+    },
+  });
+
+  document.querySelector("#prev").onclick = () => kaiten.send(-1);
+  document.querySelector("#next").onclick = () => kaiten.send(1);
+  document.querySelector("#pause").onclick = () => kaiten.pause();
+  dots.forEach((dot, i) => {
+    dot.onclick = () => kaiten.goTo(i);
+  });
+</script>
