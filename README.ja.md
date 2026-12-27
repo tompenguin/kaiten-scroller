@@ -8,7 +8,7 @@
 
 カルーセル、カードの一覧、ロゴの帯やマーキーなどに使えます。ヘッドレスなので、見た目は自分の HTML と CSS で決められます。スマートフォンでは指でそのままスワイプできます。素の JavaScript・React・Preact・Vue・Astro で使えます。サイズは 2.1 kB（圧縮 + gzip）です。
 
-[デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [English](README.md) ・ [简体中文](README.zh.md)
+[デモ](https://tompenguin.github.io/kaiten-scroller-demo/) ・ [CodePen](https://codepen.io/tompenguin-the-reactor/pen/ogwvXXd) ・ [English](README.md) ・ [简体中文](README.zh.md)
 
 ## 🥢 インストール
 
