@@ -71,7 +71,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 ## 🍱 API
 
-### 选项
+### 🍽️ 选项
 
 `createKaitenScroller` 接收一个包含以下选项的对象：
 
@@ -86,7 +86,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 鼠标悬停、手指触摸、键盘聚焦时，页面切到后台时，还有开启了“减少动态效果”时，自动播放都会先停下来。请放一个调用 `pause()` 的按钮，让用户随时能把它停掉。
 
-### 状态
+### 🔄 状态
 
 `onChange` 和 `onSettle` 接收的 `KaitenScrollerState` 包含以下值：
 
@@ -95,7 +95,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 | `count` | `number` | 项目总数；全部项目都放得下、不需要滚动时为 `0` |
 | `current` | `number` | 当前最靠左的可见项目的下标，从 `0` 开始 |
 
-### 方法
+### 🍴 方法
 
 返回的对象有以下方法：
 
@@ -108,7 +108,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 | `pause()` | 暂停自动播放 |
 | `destroy()` | 停止循环，恢复到最初的顺序 |
 
-### 回转寿司别名
+### 🍙 回转寿司别名
 
 “Kaiten”是“回转”的意思，就像回转寿司一样 🍣，所以 API 里的大部分名字都有一个回转寿司风格的别名，作用和原名完全相同，喜欢哪盘就拿哪盘：
 
@@ -154,13 +154,13 @@ kaiten-scroller 只做一件事：让等宽的项目横向滚动并循环起来�
 - 要纵向滚动
 - 想要花哨的切换效果，或者需要分页器、导航这类附加模块
 
-## 无障碍
+## ♿ 无障碍
 
 - 看不见的项目会被设为 `inert`，键盘 Tab 不过去，屏幕阅读器也读不到。
 - 只要有项目正被聚焦，就不会重排顺序，免得操作到一半焦点丢了。
 - 悬停、触摸、聚焦、页面切到后台，以及开启“减少动态效果”时，自动播放都会暂停；开启“减少动态效果”时，代码触发的滚动也会直接跳过去，不做动画。
 
-## 浏览器支持
+## 🌐 浏览器支持
 
 | Chrome / Edge | Firefox | Safari（包括 iOS） |
 |---|---|---|
@@ -168,7 +168,7 @@ kaiten-scroller 只做一件事：让等宽的项目横向滚动并循环起来�
 
 已在最新版 Chrome、Firefox 和 WebKit 上验证过。最低版本是按用到的浏览器特性定的。
 
-## 限制
+## ⚠️ 限制
 
 - 只支持横向滚动。
 - 项目至少要有两个，且宽度和间距要一致。
@@ -176,7 +176,7 @@ kaiten-scroller 只做一件事：让等宽的项目横向滚动并循环起来�
 - 项目不够时会用克隆项补齐。克隆项内部的事件监听不会被一起复制，请把监听器统一挂在 `list` 上，或在 `onClone` 里给克隆项重新挂上。
 - 项目内部不要用 `id`，克隆之后会重复。
 
-## 开发
+## 🛠️ 开发
 
 ```sh
 pnpm install
@@ -188,7 +188,7 @@ pnpm test:browser
 
 `pnpm test:browser` 还需要 Google Chrome。
 
-## 许可证
+## 📄 许可证
 
 [MIT](LICENSE)
 

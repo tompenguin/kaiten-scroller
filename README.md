@@ -71,7 +71,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 ## 🍱 API
 
-### Options
+### 🍽️ Options
 
 `createKaitenScroller` is called with an object with these options:
 
@@ -86,7 +86,7 @@ document.querySelector("#next").onclick = () => kaitenSushi.next();
 
 Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Provide a button that calls `pause()` so that people can stop it.
 
-### State
+### 🔄 State
 
 `onChange` and `onSettle` receive a `KaitenScrollerState` with these values:
 
@@ -95,7 +95,7 @@ Autoplay waits while the list is hovered, touched, or focused, while the page is
 | `count` | `number` | Number of items, or `0` when everything fits and there is nothing to scroll |
 | `current` | `number` | Index of the leftmost visible item, starting from `0` |
 
-### Methods
+### 🍴 Methods
 
 It returns an object with these methods:
 
@@ -108,7 +108,7 @@ It returns an object with these methods:
 | `pause()` | Pause autoplay |
 | `destroy()` | Stop looping and restore the original order |
 
-### Sushi aliases
+### 🍙 Sushi aliases
 
 Kaiten means "rotating", as in conveyor-belt sushi 🍣 — so most of the API comes with a playful sushi alias that does exactly the same thing. Take whichever plate you like:
 
@@ -154,13 +154,13 @@ Choose Swiper when you need any of the following:
 - Vertical scrolling
 - Rich effects, or add-on modules such as pagination and navigation
 
-## Accessibility
+## ♿ Accessibility
 
 - Items outside the visible range are made `inert`, which keeps them out of keyboard navigation and screen readers.
 - Items are never rearranged while one of them has focus, so focus is not lost while navigating.
 - Autoplay waits while the list is hovered, touched, or focused, while the page is hidden, and when reduced motion is preferred. Programmatic scrolling is instant, not animated, when reduced motion is preferred.
 
-## Browser support
+## 🌐 Browser support
 
 | Chrome / Edge | Firefox | Safari (including iOS) |
 |---|---|---|
@@ -168,7 +168,7 @@ Choose Swiper when you need any of the following:
 
 Tested with current versions of Chrome, Firefox, and WebKit. The minimum versions are based on the browser features used.
 
-## Limitations
+## ⚠️ Limitations
 
 - Horizontal scrolling only.
 - Use at least two items, all with the same width and spacing.
@@ -176,7 +176,7 @@ Tested with current versions of Chrome, Firefox, and WebKit. The minimum version
 - Items are cloned when there are not enough of them. Event listeners inside items do not work on clones, so attach them to `list` instead, or attach them again in `onClone`.
 - Do not use `id` inside items. Clones would duplicate it.
 
-## Development
+## 🛠️ Development
 
 ```sh
 pnpm install
@@ -188,7 +188,7 @@ pnpm test:browser
 
 `pnpm test:browser` also requires Google Chrome.
 
-## License
+## 📄 License
 
 [MIT](LICENSE)
 
