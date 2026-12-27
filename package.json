@@ -4,6 +4,7 @@
   "description": "A small, zero-dependency library for looping horizontal scroll.",
   "keywords": [
     "carousel",
+    "headless",
     "infinite",
     "loop",
     "scroll",
