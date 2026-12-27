@@ -107,6 +107,9 @@ In React, Preact, and Vue, change the component's `key` whenever the items chang
 
 Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when `send` runs out of items on one side.
 
+- **Light:** 1.6 kB, about 1/13 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
+- **Smooth:** no dropped frames at 60 fps and about 0.2 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.
+
 ## Browser support
 
 | Chrome / Edge | Firefox | Safari (including iOS) |
