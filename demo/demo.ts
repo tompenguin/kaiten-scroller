@@ -43,8 +43,8 @@ function startHero() {
     },
   });
 
-  find("#hero .prev").addEventListener("click", () => kaiten.send(-1));
-  find("#hero .next").addEventListener("click", () => kaiten.send(1));
+  find("#hero .prev").addEventListener("click", () => kaiten.prev());
+  find("#hero .next").addEventListener("click", () => kaiten.next());
   for (const [index, dot] of dotList.entries())
     dot.addEventListener("click", () => kaiten.goTo(index));
 
@@ -73,8 +73,8 @@ function startLane() {
     },
   });
 
-  find("#lane .prev").addEventListener("click", () => kaiten.send(-1));
-  find("#lane .next").addEventListener("click", () => kaiten.send(1));
+  find("#lane .prev").addEventListener("click", () => kaiten.prev());
+  find("#lane .next").addEventListener("click", () => kaiten.next());
 }
 
 startHero();

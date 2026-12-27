@@ -5,7 +5,7 @@ export interface LoopState {
   plan?: LoopPlan | undefined;
   /** Width the layout was decided for */
   width: number;
-  /** Position being scrolled to by `send` */
+  /** Position being scrolled to */
   target?: number | undefined;
   isTouching: boolean;
 }

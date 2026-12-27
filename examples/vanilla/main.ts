@@ -11,5 +11,5 @@ const kaiten = createKaitenScroller({
   },
 });
 
-find("#prev").addEventListener("click", () => kaiten.send(-1));
-find("#next").addEventListener("click", () => kaiten.send(1));
+find("#prev").addEventListener("click", () => kaiten.prev());
+find("#next").addEventListener("click", () => kaiten.next());

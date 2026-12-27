@@ -14,8 +14,10 @@ export interface KaitenScrollerState {
 }
 
 export interface KaitenScroller {
-  /** Scrolls to the next (1) or previous (-1) item */
-  send: (direction: 1 | -1) => void;
+  /** Scrolls to the next item */
+  next: () => void;
+  /** Scrolls to the previous item */
+  prev: () => void;
   /** Scrolls to the item at `index` in the original order, the shorter way around */
   goTo: (index: number) => void;
   /** Resumes autoplay */
@@ -136,7 +138,8 @@ export function createKaitenScroller({
   observer.observe(scroller);
 
   return {
-    send: (direction) => move({ type: "send", offset: direction }),
+    next: () => move({ type: "send", offset: 1 }),
+    prev: () => move({ type: "send", offset: -1 }),
     goTo: (index) => move({ type: "go", index }),
     play: () => {
       isPaused = false;

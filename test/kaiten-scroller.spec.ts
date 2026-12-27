@@ -23,8 +23,8 @@ async function openLoop(page: Page, count: number, width: number) {
           find("output").textContent = `${state.current}/${state.count}`;
         },
       });
-      find("#prev").onclick = () => loop.send(-1);
-      find("#next").onclick = () => loop.send(1);
+      find("#prev").onclick = () => loop.prev();
+      find("#next").onclick = () => loop.next();
       find("#destroy").onclick = () => loop.destroy();
     },
     { count, width, path: MODULE },

@@ -32,8 +32,8 @@ onBeforeUnmount(() => kaiten?.destroy());
         <li v-for="item in items" :key="item">{{ item }}</li>
       </ul>
     </div>
-    <button type="button" @click="kaiten?.send(-1)">Previous</button>
+    <button type="button" @click="kaiten?.prev()">Previous</button>
     <output>{{ state.count > 0 ? `${state.current + 1} / ${state.count}` : "" }}</output>
-    <button type="button" @click="kaiten?.send(1)">Next</button>
+    <button type="button" @click="kaiten?.next()">Next</button>
   </div>
 </template>

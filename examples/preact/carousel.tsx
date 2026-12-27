@@ -30,11 +30,11 @@ export function Carousel({ items }: { items: string[] }) {
           ))}
         </ul>
       </div>
-      <button type="button" onClick={() => kaitenRef.current?.send(-1)}>
+      <button type="button" onClick={() => kaitenRef.current?.prev()}>
         Previous
       </button>
       <output>{count > 0 && `${current + 1} / ${count}`}</output>
-      <button type="button" onClick={() => kaitenRef.current?.send(1)}>
+      <button type="button" onClick={() => kaitenRef.current?.next()}>
         Next
       </button>
     </>

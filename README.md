@@ -63,8 +63,8 @@ const kaiten = createKaitenScroller({
   },
 });
 
-document.querySelector("#prev").onclick = () => kaiten.send(-1);
-document.querySelector("#next").onclick = () => kaiten.send(1);
+document.querySelector("#prev").onclick = () => kaiten.prev();
+document.querySelector("#next").onclick = () => kaiten.next();
 ```
 
 ## API
@@ -91,7 +91,7 @@ It returns:
 
 | Function | Description |
 |---|---|
-| `send(1)` / `send(-1)` | Scroll to the next / previous item |
+| `next()` / `prev()` | Scroll to the next / previous item |
 | `goTo(index)` | Scroll to the given item, the shorter way around |
 | `pause()` / `play()` | Pause / resume autoplay |
 | `destroy()` | Stop looping and restore the original order |
@@ -110,7 +110,7 @@ In React, Preact, and Vue, change the component's `key` whenever the items chang
 
 ## Performance
 
-Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when `send` or `goTo` runs out of items on one side.
+Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when there are no more items on the side being scrolled to.
 
 - **Light:** 1.9 kB, about 1/11 the size of Swiper 14.5.0 core (20.7 kB). Both are JavaScript only, minified and gzipped.
 - **Smooth:** no dropped frames at 60 fps and about 0.1 ms of work per scroll event, measured with 6 and 50 items in desktop Chrome on a Mac.

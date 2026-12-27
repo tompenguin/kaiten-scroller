@@ -63,8 +63,8 @@ const kaiten = createKaitenScroller({
   },
 });
 
-document.querySelector("#prev").onclick = () => kaiten.send(-1);
-document.querySelector("#next").onclick = () => kaiten.send(1);
+document.querySelector("#prev").onclick = () => kaiten.prev();
+document.querySelector("#next").onclick = () => kaiten.next();
 ```
 
 ## API
@@ -91,7 +91,7 @@ document.querySelector("#next").onclick = () => kaiten.send(1);
 
 | 関数 | 内容 |
 |---|---|
-| `send(1)` / `send(-1)` | 1 つ次／前の項目へ送る |
+| `next()` / `prev()` | 1 つ次／前の項目へ送る |
 | `goTo(index)` | 指定した番号の項目へ、近いほうの向きで送る |
 | `pause()` / `play()` | 自動で送るのを止める／再開する |
 | `destroy()` | ループをやめ、もとの並びに戻す |
@@ -110,7 +110,7 @@ React・Preact・Vue で項目を変えるときは、`key` も変えてコン�
 
 ## パフォーマンス
 
-スクロールとその動きはブラウザに任せ、JavaScript ではアニメーションさせません。項目を移すのは、スクロールが止まった後か、`send` や `goTo` で片側の項目が尽きたときだけです。
+スクロールとその動きはブラウザに任せ、JavaScript ではアニメーションさせません。項目を移すのは、スクロールが止まった後か、送る先の項目が足りなくなったときだけです。
 
 - **軽い**：1.9 kB で、Swiper 14.5.0 の本体（20.7 kB）の約 11 分の 1 です。どちらも JavaScript だけを圧縮 + gzip した大きさです。
 - **なめらか**：60 fps でコマ落ちがなく、スクロールイベント 1 回あたりの処理は約 0.1 ms です。Mac のデスクトップ版 Chrome で、6 項目と 50 項目のときに測りました。

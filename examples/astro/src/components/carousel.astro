@@ -35,9 +35,9 @@ const { items } = Astro.props;
     });
     root
       .querySelector("[data-prev]")
-      ?.addEventListener("click", () => kaiten.send(-1));
+      ?.addEventListener("click", () => kaiten.prev());
     root
       .querySelector("[data-next]")
-      ?.addEventListener("click", () => kaiten.send(1));
+      ?.addEventListener("click", () => kaiten.next());
   }
 </script>
