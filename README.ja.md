@@ -103,6 +103,10 @@ document.querySelector("#next").onclick = () => kaiten.send(1);
 
 React・Preact・Vue で項目を変えるときは、`key` も変えてコンポーネントごと作り直してください。
 
+## パフォーマンス
+
+スクロールとその動きはブラウザに任せ、JavaScript ではアニメーションさせません。項目を移すのは、スクロールが止まった後か、`send` で片側の項目が尽きたときだけです。
+
 ## 対応ブラウザ
 
 | Chrome / Edge | Firefox | Safari（iOS を含む） |

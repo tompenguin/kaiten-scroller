@@ -103,6 +103,10 @@ It returns:
 
 In React, Preact, and Vue, change the component's `key` whenever the items change so that it is recreated.
 
+## Performance
+
+Scrolling and its animation are left to the browser, with no JavaScript animation loop. Items are moved only after scrolling stops, or when `send` runs out of items on one side.
+
 ## Browser support
 
 | Chrome / Edge | Firefox | Safari (including iOS) |
